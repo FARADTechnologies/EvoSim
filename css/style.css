@@ -1,0 +1,95 @@
+body { margin: 0; overflow: hidden; background-color: #111; font-family: 'Segoe UI', sans-serif; user-select: none; }
+#canvas-container { width: 100vw; height: 100vh; }
+
+/* UI: Sol Üst İstatistikler ve Grafik */
+#ui-panel {
+    position: absolute; top: 10px; left: 10px;
+    pointer-events: none; z-index: 10;
+}
+.panel-box {
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid #444;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    color: white;
+    width: 220px;
+    pointer-events: all;
+}
+h1 { margin: 0 0 5px 0; font-size: 1rem; color: #ffeb3b; text-transform: uppercase; }
+
+/* Grafik Canvas */
+.chart-wrap { height: 100px; width: 100%; }
+#graph-canvas {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #333;
+    width: 100%;
+    height: 100px;
+    display: block;
+}
+.legend { display: flex; gap: 5px; font-size: 10px; margin-top: 2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Tur Bilgisi */
+#round-info {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.8); color: #fff;
+    padding: 10px 20px; border-radius: 0 0 10px 10px;
+    font-size: 18px; font-weight: bold; border-top: 3px solid #00e676;
+}
+
+/* Next Round Button */
+#next-round-btn {
+    pointer-events: all;
+    background: #00e676; color: #000; border: none;
+    padding: 5px 10px; font-weight: bold; cursor: pointer;
+    border-radius: 4px; font-size: 12px; margin-left: 10px;
+    display: none; /* Otomatik açılacak */
+}
+#next-round-btn:hover { background: #00c853; }
+
+/* Bot İnceleme Paneli (Sol Alt) */
+#inspector {
+    position: absolute; bottom: 20px; left: 20px;
+    background: rgba(20, 20, 30, 0.9);
+    border: 1px solid #4fc3f7;
+    padding: 15px; border-radius: 10px;
+    color: white; width: 220px;
+    display: none; /* Tıklayınca açılır */
+    pointer-events: none;
+}
+.stat-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.stat-val { font-weight: bold; color: #4fc3f7; }
+.bar-bg { width: 100%; height: 4px; background: #333; margin-bottom: 8px; }
+.bar-fill { height: 100%; background: #4fc3f7; width: 0%; transition: width 0.3s; }
+
+/* Controls Hint */
+.hint {
+    position: absolute; right: 20px; top: 20px;
+    text-align: right; color: #aaa; font-size: 11px;
+    pointer-events: none;
+}
+
+/* Loading */
+#loading {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: #000; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; z-index: 999;
+    transition: opacity 1s ease-out;
+}
+.loader {
+    width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.1);
+    border-radius: 50%; border-top-color: #00e676; animation: spin 1s infinite linear;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Hasar Yazısı (Floating Text) */
+.damage-text {
+    position: absolute; color: #ff3333; font-weight: bold; font-size: 14px;
+    pointer-events: none; text-shadow: 1px 1px 0 #000;
+    animation: floatUp 1s ease-out forwards;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-30px); opacity: 0; }
+}
