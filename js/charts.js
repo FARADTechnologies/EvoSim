@@ -4,6 +4,8 @@ import { state } from './state.js';
 let graphHistory = [];
 let dietHistory = [];
 let speedHistory = []; // stores { prey: avgSpeed, pred: avgSpeed }
+// DÜZELTME 1: Değişken tanımlandı
+let strengthHistory = [];
 
 // --- GRAFİK 1 (Popülasyon) ---
 const gPopCanvas = document.getElementById('graph-pop');
@@ -20,6 +22,8 @@ const gSpeedCtx = gSpeedCanvas.getContext('2d');
 export function resetHistory() {
     graphHistory = [];
     dietHistory = [];
+    // DÜZELTME 2: Reset fonksiyonuna eklendi
+    strengthHistory = [];
 }
 
 function calculateDominantGen() {

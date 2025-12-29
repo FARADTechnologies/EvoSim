@@ -2,6 +2,11 @@
 
 All notable changes to this project are recorded here.
 
+## [0.8.0] - 2025-12-29
+
+### Fixed
+- The strength chart wrote to an undeclared history array, which threw on every refresh and stopped the charts.
+
 ## [0.7.0] - 2025-12-29
 
 ### Added
