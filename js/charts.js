@@ -5,6 +5,9 @@ let graphHistory = [];
 let dietHistory = [];
 let speedHistory = [];
 let strengthHistory = [];
+let hydroHistory = [];
+let aggressionHistory = [];
+let swimmingHistory = [];
 
 // --- GRAFİKLER ---
 const gPopCanvas = document.getElementById('graph-pop');
@@ -15,12 +18,21 @@ const gSpeedCanvas = document.getElementById('graph-speed');
 const gSpeedCtx = gSpeedCanvas.getContext('2d');
 const gStrCanvas = document.getElementById('graph-str');
 const gStrCtx = gStrCanvas.getContext('2d');
+const gHydroCanvas = document.getElementById('graph-hydro');
+const gHydroCtx = gHydroCanvas.getContext('2d');
+const gAggCanvas = document.getElementById('graph-agg');
+const gAggCtx = gAggCanvas.getContext('2d');
+const gSwimCanvas = document.getElementById('graph-swim');
+const gSwimCtx = gSwimCanvas.getContext('2d');
 
 export function resetHistory() {
     graphHistory = [];
     dietHistory = [];
     strengthHistory = [];
     speedHistory = [];
+    hydroHistory = [];
+    aggressionHistory = [];
+    swimmingHistory = [];
 }
 
 function calculateDominantGen() {
@@ -155,4 +167,86 @@ export function updateGraph() {
     };
     drawStrLine('prey', '#76ff03');
     drawStrLine('pred', '#f44336');
+
+    // ORT. SU KORKUSU HESABI VE ÇİZİMİ
+    let herbHydroSum = 0, herbHydroCount = 0, carnHydroSum = 0, carnHydroCount = 0;
+    alive.forEach(e => {
+        if (e.dna.diet < 0.5) { herbHydroSum += (e.dna.hydro || 0); herbHydroCount++; }
+        else { carnHydroSum += (e.dna.hydro || 0); carnHydroCount++; }
+    });
+    const avgHerbHydro = herbHydroCount ? (herbHydroSum / herbHydroCount) : 0;
+    const avgCarnHydro = carnHydroCount ? (carnHydroSum / carnHydroCount) : 0;
+
+    hydroHistory.push({ prey: avgHerbHydro, pred: avgCarnHydro });
+    if (hydroHistory.length > 200) hydroHistory.shift();
+
+    gHydroCtx.clearRect(0, 0, gHydroCanvas.width, gHydroCanvas.height);
+    const HYDRO_MAX = 1.0;
+    const drawHydroLine = (key, color) => {
+        gHydroCtx.beginPath(); gHydroCtx.strokeStyle = color; gHydroCtx.lineWidth = 2;
+        for (let i = 0; i < hydroHistory.length; i++) {
+            let x = (i / 200) * gHydroCanvas.width;
+            let val = hydroHistory[i][key] || 0;
+            let y = gHydroCanvas.height - (val / HYDRO_MAX) * gHydroCanvas.height;
+            if (i === 0) gHydroCtx.moveTo(x, y); else gHydroCtx.lineTo(x, y);
+        }
+        gHydroCtx.stroke();
+    };
+    drawHydroLine('prey', '#76ff03');
+    drawHydroLine('pred', '#f44336');
+
+    // ORT. AGRESİFLİK HESABI VE ÇİZİMİ
+    let herbAggSum = 0, herbAggCount = 0, carnAggSum = 0, carnAggCount = 0;
+    alive.forEach(e => {
+        if (e.dna.diet < 0.5) { herbAggSum += (e.dna.agg || 0); herbAggCount++; }
+        else { carnAggSum += (e.dna.agg || 0); carnAggCount++; }
+    });
+    const avgHerbAgg = herbAggCount ? (herbAggSum / herbAggCount) : 0;
+    const avgCarnAgg = carnAggCount ? (carnAggSum / carnAggCount) : 0;
+
+    aggressionHistory.push({ prey: avgHerbAgg, pred: avgCarnAgg });
+    if (aggressionHistory.length > 200) aggressionHistory.shift();
+
+    gAggCtx.clearRect(0, 0, gAggCanvas.width, gAggCanvas.height);
+    const AGG_MAX = 1.0;
+    const drawAggLine = (key, color) => {
+        gAggCtx.beginPath(); gAggCtx.strokeStyle = color; gAggCtx.lineWidth = 2;
+        for (let i = 0; i < aggressionHistory.length; i++) {
+            let x = (i / 200) * gAggCanvas.width;
+            let val = aggressionHistory[i][key] || 0;
+            let y = gAggCanvas.height - (val / AGG_MAX) * gAggCanvas.height;
+            if (i === 0) gAggCtx.moveTo(x, y); else gAggCtx.lineTo(x, y);
+        }
+        gAggCtx.stroke();
+    };
+    drawAggLine('prey', '#76ff03');
+    drawAggLine('pred', '#f44336');
+
+    // ORT. YÜZME GÜCÜ HESABI VE ÇİZİMİ
+    let herbSwimSum = 0, herbSwimCount = 0, carnSwimSum = 0, carnSwimCount = 0;
+    alive.forEach(e => {
+        const swimmingPower = 1 - e.dna.hydro; // Hydro düşük = iyi yüzücü
+        if (e.dna.diet < 0.5) { herbSwimSum += swimmingPower; herbSwimCount++; }
+        else { carnSwimSum += swimmingPower; carnSwimCount++; }
+    });
+    const avgHerbSwim = herbSwimCount ? (herbSwimSum / herbSwimCount) : 0;
+    const avgCarnSwim = carnSwimCount ? (carnSwimSum / carnSwimCount) : 0;
+
+    swimmingHistory.push({ prey: avgHerbSwim, pred: avgCarnSwim });
+    if (swimmingHistory.length > 200) swimmingHistory.shift();
+
+    gSwimCtx.clearRect(0, 0, gSwimCanvas.width, gSwimCanvas.height);
+    const SWIM_MAX = 1.0;
+    const drawSwimLine = (key, color) => {
+        gSwimCtx.beginPath(); gSwimCtx.strokeStyle = color; gSwimCtx.lineWidth = 2;
+        for (let i = 0; i < swimmingHistory.length; i++) {
+            let x = (i / 200) * gSwimCanvas.width;
+            let val = swimmingHistory[i][key] || 0;
+            let y = gSwimCanvas.height - (val / SWIM_MAX) * gSwimCanvas.height;
+            if (i === 0) gSwimCtx.moveTo(x, y); else gSwimCtx.lineTo(x, y);
+        }
+        gSwimCtx.stroke();
+    };
+    drawSwimLine('prey', '#76ff03');
+    drawSwimLine('pred', '#f44336');
 }

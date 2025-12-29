@@ -2,6 +2,20 @@
 
 All notable changes to this project are recorded here.
 
+## [0.10.0] - 2025-12-29
+
+### Changed
+- Carnivores target herbivores only; a starving carnivore may attack a rival hunter below 40% health.
+- Prey keep foraging near hunters but circle around them, and flee at an angle instead of straight back.
+- Movement costs energy in proportion to speed.
+- Water no longer drowns bots: a low fear of water makes a strong swimmer, while fearful bots panic toward the shore.
+- Starting fear of water is drawn from 0–0.3.
+- The inspector moved to the bottom-right corner.
+
+### Added
+- Charts for the average fear of water, aggression and swimming ability of prey and predators.
+- Swimming ability in the inspector.
+
 ## [0.9.1] - 2025-12-29
 
 ### Changed

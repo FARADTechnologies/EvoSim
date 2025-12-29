@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survival Ecosystem V9.1 - Balanced & Fixed</title>
+    <title>Survival Ecosystem V10 - Predators Hunt Prey Only</title>
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
         {
@@ -27,7 +27,7 @@
 
     <div id="ui-panel">
         <div class="panel-box">
-            <h1>Analiz <span class="version">V9.1</span></h1>
+            <h1>Analiz <span class="version">V10</span></h1>
 
             <div class="graph-container">
                 <div class="graph-title">POPÜLASYON DAĞILIMI</div>
@@ -74,6 +74,33 @@
                 </div>
             </div>
 
+            <div class="graph-container">
+                <div class="graph-title">ORT. SU KORKUSU (Av vs Avcı)</div>
+                <canvas id="graph-hydro" width="220" height="60"></canvas>
+                <div class="legend">
+                    <div><span class="dot" style="background:#76ff03"></span>Av</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı</div>
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <div class="graph-title">ORT. AGRESİFLİK (Av vs Avcı)</div>
+                <canvas id="graph-agg" width="220" height="60"></canvas>
+                <div class="legend">
+                    <div><span class="dot" style="background:#76ff03"></span>Av</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı</div>
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <div class="graph-title">ORT. YÜZME GÜCÜ (Av vs Avcı)</div>
+                <canvas id="graph-swim" width="220" height="60"></canvas>
+                <div class="legend">
+                    <div><span class="dot" style="background:#76ff03"></span>Av</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı</div>
+                </div>
+            </div>
+
             <div style="margin-top:5px; font-size:10px; display:flex; justify-content:space-between; border-top:1px solid #444; padding-top:5px;">
                 <span>Canlı: <span id="alive-count" style="font-weight:bold;">0</span></span>
                 <span>Bitki: <span id="plant-count" style="color:#76ff03">0</span></span>
@@ -116,6 +143,9 @@
 
         <div class="stat-row"><span>AGRESİFLİK</span><span id="ins-agg" class="stat-val">0</span></div>
         <div class="bar-bg"><div id="bar-agg" class="bar-fill" style="background:#ffeb3b"></div></div>
+
+        <div class="stat-row"><span>YÜZME GÜCÜ</span><span id="ins-swim" class="stat-val">0</span></div>
+        <div class="bar-bg"><div id="bar-swim" class="bar-fill" style="background:#00e676"></div></div>
 
         <div class="stat-row"><span>TÜR</span><span id="ins-type" class="stat-val">---</span></div>
     </div>

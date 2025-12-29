@@ -5,12 +5,12 @@ export const CONFIG = {
     waterLevel: -1.5,
     botCount: 50,
     maxPlants: 250,
-    plantSpawnRate: 8.0, // V9.1: Bitki çıkış hızı artırıldı
+    plantSpawnRate: 8.0,
     gravity: -30,
-    reproThreshold: 115, // V9.1: Üreme zorluğu 140 -> 110'a düşürüldü
-    startEnergy: 90,     // V9.1: Başlangıç enerjisi 80 -> 90'a çıkarıldı
-    plantEnergy: 50,     // V9.1: Bitki besleyiciliği 60 -> 70'e çıkarıldı
+    reproThreshold: 115,
+    startEnergy: 90,
+    plantEnergy: 50,
     meatEnergy: 100,
-    baseMetabolism: 0.3, // V9.1: Bazal metabolizma 0.8 -> 0.3'e düşürüldü (Hayatta kalmak kolaylaştı)
+    baseMetabolism: 0.3,
     maxAge: 450
 };

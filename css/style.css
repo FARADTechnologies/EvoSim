@@ -46,7 +46,7 @@ canvas {
 
 /* İnceleme Paneli */
 #inspector {
-    position: absolute; bottom: 20px; left: 20px;
+    position: absolute; bottom: 20px; right: 20px;
     background: rgba(15, 15, 20, 0.95);
     border: 1px solid #2979ff;
     padding: 15px; border-radius: 12px;

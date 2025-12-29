@@ -24,7 +24,7 @@ export class Entity {
                 spd: 20 + Math.random() * 40,
                 def: 20 + Math.random() * 40,
                 agg: Math.random(),
-                hydro: Math.random(),
+                hydro: Math.random() * 0.3,  // V10: Başlangıçta su korkusu düşük (0-0.3)
                 diet: Math.random()
             };
         } else {
@@ -40,7 +40,6 @@ export class Entity {
         this.maxEnergy = 100 + (this.dna.def * 0.5);
         this.energy = CONFIG.startEnergy;
 
-        // V9.1: Metabolizma çarpanları düşürüldü (Daha az enerji harcarlar)
         this.metabolicRate = CONFIG.baseMetabolism +
                              (this.dna.str * 0.005) +
                              (this.dna.spd * 0.005) +
@@ -118,6 +117,13 @@ export class Entity {
         for(let e of state.entities) {
             if (e === this || e.isDead) continue;
             if (e.parentId === this.id && e.age < 10) continue;
+
+            // V10 FİKS: Avcı ise sadece otçullara (diet < 0.5) saldır
+            // AMA: Eğer hedeflenen rakip avcı (çok zayıf) ise saldır (cannibalism under starvation)
+            const isTargetPrey = e.dna.diet < 0.5;
+            const isRivalHunter = e.dna.diet >= 0.5 && e === this.target && (e.health / e.maxHealth) < 0.4;
+
+            if (this.dna.diet >= 0.5 && !isTargetPrey && !isRivalHunter) continue;
 
             const dist = this.mesh.position.distanceTo(e.mesh.position);
             if (dist < hitDist) {
@@ -232,19 +238,45 @@ export class Entity {
             this.energy -= delta * 2;
         }
 
-        this.energy -= delta * this.metabolicRate;
+        // V10 HIZ-ENERJİ MEKANİZMASI
+        // Cost of Transport: enerji harcaması = base + hız²
+        const currentSpeed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+        const speedFactor = Math.min((currentSpeed / this.speed), 1.0); // Max 1.0 (normalized)
+        const energyCostFromSpeed = speedFactor * 0.8 * delta; // Daha ılımlı: max 0.8 per delta
 
+        this.energy -= delta * this.metabolicRate;
+        this.energy -= energyCostFromSpeed; // Hızdan dolayı extra enerji tüketimi
+
+        // ENERJI KONTROLÜ: Enerji tükendi mi?
         if (this.energy <= 0) {
-            this.takeDamage(20 * delta, null);
+            this.energy = Math.max(this.energy, -50); // Sınırlama: -50'den aşağı gitme
+            this.takeDamage(30 * delta, null); // Açlıktan hasar
         }
 
         if (this.mesh.position.y < CONFIG.waterLevel + 0.5) {
             this.inWater = true;
-            this.drownTimer += delta;
-            if (this.drownTimer > 0.5) { this.takeDamage(10, null); this.drownTimer = 0; }
-            this.velocity.x *= 0.8; this.velocity.z *= 0.8;
+
+            // V10 YÜZME: Hydro düşük olanlar iyi yüzer, yüksek olanlar panikleme
+            const swimmingPower = 1 - this.dna.hydro; // 0 = hızlı yüzücü, 1 = paniği patron
+
+            // Su içinde buoyancy etkisi (hafif yukarı kaldırma)
+            this.velocity.y += CONFIG.gravity * delta * 0.15;
+            this.velocity.y += swimmingPower * 3 * delta; // Iyi yüzücüler yukarı kalmaya çalışırlar
+
+            // Su damping'i azalt (movement boost)
+            this.velocity.x *= (0.8 + swimmingPower * 0.15);
+            this.velocity.z *= (0.8 + swimmingPower * 0.15);
+
+            // Çok korkuşuz botlar suyun içinde yaşayabilir, panikliyenler çıkmaya koşar
+            if (this.dna.hydro > 0.7) {
+                // Şiddetli panik - çıkmaya çalış
+                this.velocity.y += 4 * delta;
+            } else if (this.dna.hydro > 0.4) {
+                // Hafif kaygılı - tedirgin hareket
+                this.velocity.y += 1.5 * delta;
+            }
         } else {
-            this.inWater = false; this.drownTimer = 0;
+            this.inWater = false;
         }
 
         if (!this.onGround) this.velocity.y += CONFIG.gravity * delta;
@@ -294,62 +326,141 @@ export class Entity {
         const futureY = getElevation(futureX, futureZ);
         const dangerZone = (this.inWater || futureY < CONFIG.waterLevel + 1.5);
 
-        if (dangerZone && Math.random() < this.dna.hydro) {
-            const centerDir = new THREE.Vector3(0,0,0).sub(this.mesh.position).normalize();
-            this.velocity.x += centerDir.x * this.speed * delta * 4;
-            this.velocity.z += centerDir.z * this.speed * delta * 4;
-            const angle = Math.atan2(centerDir.x, centerDir.z);
-            const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle);
-            this.mesh.quaternion.slerp(q, 0.2);
-            return;
+        // V10 YÜZME: Su korkusu düşük olanlar suda rahattır, yüksek olanlar kaçar
+        if (dangerZone) {
+            const hydroThreshold = 0.5; // 0.5'ten düşük hydro = suda rahat
+            if (this.dna.hydro > hydroThreshold && Math.random() < this.dna.hydro) {
+                const centerDir = new THREE.Vector3(0,0,0).sub(this.mesh.position).normalize();
+                this.velocity.x += centerDir.x * this.speed * delta * 4;
+                this.velocity.z += centerDir.z * this.speed * delta * 4;
+                const angle = Math.atan2(centerDir.x, centerDir.z);
+                const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle);
+                this.mesh.quaternion.slerp(q, 0.2);
+                return;
+            }
+            // Hydro düşük olanlar suda dahi av/bitki arayabilir
         }
 
         let bestTarget = null;
         let minDist = 60;
 
         if (this.dna.diet < 0.5) {
+            // OTÇUL: Bitki HER ZAMAN AMA AVCIYA UZAK KAL
+            // Önce yakında avcı var mı kontrol et
+            let nearbyHunter = null;
+            let hunterDist = 40;
+
+            for (let e of state.entities) {
+                if (e.dna.diet >= 0.5 && !e.isDead) {
+                    const d = this.mesh.position.distanceTo(e.mesh.position);
+                    if (d < hunterDist) { hunterDist = d; nearbyHunter = e; }
+                }
+            }
+
+            // V10 AV AMAÇ: Her zaman bitkiyi ara (kaç değil)
+            // Sadece bitki yoluna kadar güvenli rota seç
             for (let p of state.plants) {
                 const d = this.mesh.position.distanceTo(p.mesh.position);
-                if (d < minDist) { minDist = d; bestTarget = { type: 'plant', obj: p }; }
+                if (d < minDist) { minDist = d; bestTarget = { type: 'plant', obj: p, nearbyHunter: nearbyHunter, hunterDist: hunterDist }; }
             }
         } else {
+            // ETÇİL: SADECE OTÇUL ARKASINDAN GIT (Diğer avcıları hedef alma)
             if (!this.target || this.target.isDead || Math.random() < 0.05) {
                 for (let e of state.entities) {
                     if (e === this || e.isDead) continue;
                     if (e.parentId === this.id && e.age < 10) continue;
 
+                    // V10 DEĞİŞİKLİĞİ: Sadece otçul (dna.diet < 0.5) hedefle
+                    if (e.dna.diet >= 0.5) continue;
+
                     const d = this.mesh.position.distanceTo(e.mesh.position);
                     if (d < minDist) { minDist = d; bestTarget = { type: 'bot', obj: e }; }
                 }
+
+                // V10 AVCLAR ARASI HAFİF REKABEt: Açlık zamanında başka avcı hedef alma
+                // Koşullar: 1) Enerji çok düşük, 2) Yakında av yok, 3) Şans < 20%
+                if (!bestTarget && this.energy < 30 && Math.random() < 0.2) {
+                    const minHunterDist = 80;
+                    for (let e of state.entities) {
+                        if (e === this || e.isDead) continue;
+                        if (e.parentId === this.id && e.age < 10) continue;
+
+                        // Avcı mı?
+                        if (e.dna.diet < 0.5) continue;
+
+                        const d = this.mesh.position.distanceTo(e.mesh.position);
+                        if (d < minHunterDist) { minHunterDist = d; bestTarget = { type: 'bot', obj: e, isCompetitor: true }; }
+                    }
+                }
             } else {
-                bestTarget = { type: 'bot', obj: this.target };
+                // Var olan hedefi kontrol et - eğer avcı ise bırak
+                if (this.target.dna.diet >= 0.5) {
+                    this.target = null;
+                } else {
+                    bestTarget = { type: 'bot', obj: this.target };
+                }
             }
         }
 
         if (bestTarget) {
             if (bestTarget.type === 'plant') {
-                const dir = bestTarget.obj.mesh.position.clone().sub(this.mesh.position).normalize();
-                this.velocity.x += dir.x * this.speed * delta * 2;
-                this.velocity.z += dir.z * this.speed * delta * 2;
+                // Bitki yakınındaysa avcı var mı kontrol et
+                const distToPlant = this.mesh.position.distanceTo(bestTarget.obj.mesh.position);
+                const nearbyHunter = bestTarget.nearbyHunter;
+                const hunterDist = bestTarget.hunterDist;
 
-                if (this.mesh.position.distanceTo(bestTarget.obj.mesh.position) < 2.0) {
-                    this.eatPlant(bestTarget.obj);
+                // V10 BİTKİ STRATEJISI: Her zaman bitkie git, sadece rota güvenli olsun
+                if (nearbyHunter && hunterDist < 25) {
+                    // Avcı yakındaysa dairesel hareket (bitkinin etrafında dönerek git)
+                    const plantDir = bestTarget.obj.mesh.position.clone().sub(this.mesh.position).normalize();
+                    const sideDir = new THREE.Vector3(-plantDir.z, 0, plantDir.x).normalize();
+                    const sideChoice = Math.random() < 0.5 ? 1 : -1;
+                    const circleDir = sideDir.clone().multiplyScalar(sideChoice).add(plantDir.clone().multiplyScalar(0.3)).normalize();
+
+                    this.velocity.x += circleDir.x * this.speed * delta * 2;
+                    this.velocity.z += circleDir.z * this.speed * delta * 2;
+                    const angle = Math.atan2(circleDir.x, circleDir.z);
+                    this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
+                } else {
+                    // Avcı yoksa/uzaksa direkt git
+                    const dir = bestTarget.obj.mesh.position.clone().sub(this.mesh.position).normalize();
+                    this.velocity.x += dir.x * this.speed * delta * 2;
+                    this.velocity.z += dir.z * this.speed * delta * 2;
+                    const angle = Math.atan2(dir.x, dir.z);
+                    this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
                 }
 
-                const angle = Math.atan2(dir.x, dir.z);
-                this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
+                // Bitki yemesi: Her zaman yiyebilir (avcı orada olsa bile)
+                if (distToPlant < 2.0) {
+                    this.eatPlant(bestTarget.obj);
+                }
 
             } else if (bestTarget.type === 'bot') {
                 this.target = bestTarget.obj;
                 const dist = this.mesh.position.distanceTo(this.target.mesh.position);
                 const dir = this.target.mesh.position.clone().sub(this.mesh.position).normalize();
                 const healthPct = this.health / this.maxHealth;
+
+                // V10 AVCLAR ARASI: Rakip ise (isCompetitor), çok zayıf ise saldır
+                const isCompetitor = bestTarget.isCompetitor;
+                const targetHealthPct = this.target.health / this.target.maxHealth;
+                const shouldAttackCompetitor = isCompetitor && targetHealthPct < 0.4; // Sadece çok zayıf avcılara saldır
+
                 let shouldFlee = (healthPct < 0.3) || (this.dna.agg < 0.3 && healthPct < 0.8);
 
-                if (shouldFlee) {
-                    this.velocity.x -= dir.x * this.speed * delta * 2;
-                    this.velocity.z -= dir.z * this.speed * delta * 2;
-                    const angle = Math.atan2(-dir.x, -dir.z);
+                if (shouldFlee && !shouldAttackCompetitor) {
+                    // V10 KAÇIŞ MANEVRASİ: Avcının yanından geçme
+                    // Avcının pozisyonuna göre kaçış vektörü hesapla
+                    const fleeDir = this.mesh.position.clone().sub(this.target.mesh.position).normalize();
+
+                    // Yanlarına kaçmaya öncelik ver (90 derece sapma)
+                    const sideDir = new THREE.Vector3(-fleeDir.z, 0, fleeDir.x).normalize();
+                    const sideChoice = Math.random() < 0.5 ? 1 : -1;
+                    const finalFleeDir = fleeDir.clone().add(sideDir.clone().multiplyScalar(sideChoice * 0.5)).normalize();
+
+                    this.velocity.x += finalFleeDir.x * this.speed * delta * 2.5;
+                    this.velocity.z += finalFleeDir.z * this.speed * delta * 2.5;
+                    const angle = Math.atan2(finalFleeDir.x, finalFleeDir.z);
                     this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
                 } else {
                     const angle = Math.atan2(dir.x, dir.z);

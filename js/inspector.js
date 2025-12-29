@@ -50,9 +50,11 @@ export function updateInspectorUI() {
     setBar('ins-spd', d.spd, 200);
     setBar('ins-def', d.def, 100);
 
-    // GERİ EKLENDİ: Su Korkusu ve Agresiflik UI Update
+    // Su Korkusu, Agresiflik ve Yüzme Gücü UI Update
     setBar('ins-hydro', d.hydro * 100, 100);
     setBar('ins-agg', d.agg * 100, 100);
+    const swimmingPower = (1 - d.hydro) * 100; // Hydro düşük = iyi yüzücü
+    setBar('ins-swim', swimmingPower, 100);
 
     const dietVal = d.diet * 100;
     const dietEl = document.getElementById('ins-diet');
