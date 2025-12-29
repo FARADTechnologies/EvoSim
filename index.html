@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survival Ecosystem V9 - Evolutionary Truth</title>
+    <title>Survival Ecosystem V9.1 - Balanced & Fixed</title>
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
         {
@@ -16,18 +16,18 @@
 </head>
 <body>
 
-    <div id="loading"><div class="loader"></div><div style="color:#666; margin-top:10px; font-size:12px;">EVRİMSEL MANTIK YÜKLENİYOR...</div></div>
+    <div id="loading"><div class="loader"></div><div style="color:#666; margin-top:10px; font-size:12px;">EKOSİSTEM DENGE AYARLARI YAPILIYOR...</div></div>
 
     <div id="canvas-container"></div>
 
     <div id="round-info">
-        NESİL <span id="dom-gen-num" style="color:#d50000">1</span>
+        NESİL <span id="dom-gen-num" style="color:#2979ff">1</span>
         <div class="sub-info">DOMİNANT NESİL</div>
     </div>
 
     <div id="ui-panel">
         <div class="panel-box">
-            <h1>Analiz <span class="version">V9</span></h1>
+            <h1>Analiz <span class="version">V9.1</span></h1>
 
             <div class="graph-container">
                 <div class="graph-title">POPÜLASYON DAĞILIMI</div>
@@ -90,8 +90,8 @@
             <span style="float:right; font-size:10px; color:#aaa; margin-top:2px;">NESİL: <span id="ins-gen" style="color:#fff">1</span></span>
         </h3>
 
-        <div class="stat-row"><span>METABOLİZMA (VERGİ)</span><span id="ins-metab" class="stat-val" style="color:#ff5722">High</span></div>
-        <div style="font-size:9px; color:#888; margin-bottom:5px;">*Güçlü genler daha çok yemek gerektirir.</div>
+        <div class="stat-row"><span>METABOLİZMA (VERGİ)</span><span id="ins-metab" class="stat-val" style="color:#ff5722">0</span></div>
+        <div style="font-size:9px; color:#888; margin-bottom:5px;">*Enerji Tüketim Hızı</div>
 
         <div class="stat-row"><span>SAĞLIK</span><span id="ins-hp" class="stat-val" style="color:#e91e63">0</span></div>
         <div class="bar-bg"><div id="bar-hp" class="bar-fill" style="background:#e91e63"></div></div>
@@ -110,6 +110,12 @@
 
         <div class="stat-row"><span>DEFANS (DEF)</span><span id="ins-def" class="stat-val">0</span></div>
         <div class="bar-bg"><div id="bar-def" class="bar-fill" style="background:#2196f3"></div></div>
+
+        <div class="stat-row"><span>SU KORKUSU</span><span id="ins-hydro" class="stat-val">0</span></div>
+        <div class="bar-bg"><div id="bar-hydro" class="bar-fill" style="background:#00e676"></div></div>
+
+        <div class="stat-row"><span>AGRESİFLİK</span><span id="ins-agg" class="stat-val">0</span></div>
+        <div class="bar-bg"><div id="bar-agg" class="bar-fill" style="background:#ffeb3b"></div></div>
 
         <div class="stat-row"><span>TÜR</span><span id="ins-type" class="stat-val">---</span></div>
     </div>

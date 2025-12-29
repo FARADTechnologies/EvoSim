@@ -2,6 +2,13 @@
 
 All notable changes to this project are recorded here.
 
+## [0.9.1] - 2025-12-29
+
+### Changed
+- Base metabolism lowered from 0.8 to 0.3 and the per-gene cost to 0.005 per point, since most runs starved within minutes.
+- Plants regrow faster, reproduction needs 115 energy and bots start with 90.
+- Fear of water and aggression are back in the inspector.
+
 ## [0.9.0] - 2025-12-29
 
 ### Added

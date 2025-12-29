@@ -4,7 +4,7 @@ import { state } from './state.js';
 let graphHistory = [];
 let dietHistory = [];
 let speedHistory = [];
-let strengthHistory = []; // DÜZELTME: Tanımlandı
+let strengthHistory = [];
 
 // --- GRAFİKLER ---
 const gPopCanvas = document.getElementById('graph-pop');
@@ -19,7 +19,7 @@ const gStrCtx = gStrCanvas.getContext('2d');
 export function resetHistory() {
     graphHistory = [];
     dietHistory = [];
-    strengthHistory = []; // DÜZELTME
+    strengthHistory = [];
     speedHistory = [];
 }
 

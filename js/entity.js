@@ -20,7 +20,7 @@ export class Entity {
 
         if (!dna) {
             this.dna = {
-                str: 20 + Math.random() * 40, // Başlangıçta çok aşırı uçuk olmasın
+                str: 20 + Math.random() * 40,
                 spd: 20 + Math.random() * 40,
                 def: 20 + Math.random() * 40,
                 agg: Math.random(),
@@ -31,6 +31,7 @@ export class Entity {
             this.dna = dna;
         }
 
+        // DEFANS ETKİSİ: Maksimum Can Artışı (Tanklaşma)
         this.maxHealth = 100 + (this.dna.def * 2);
         this.health = this.maxHealth;
         this.damage = 10 + (this.dna.str * 0.5);
@@ -39,12 +40,11 @@ export class Entity {
         this.maxEnergy = 100 + (this.dna.def * 0.5);
         this.energy = CONFIG.startEnergy;
 
-        // V9: METABOLİK VERGİ HESABI
-        // Her stat puanı yaşama maliyetini artırır
+        // V9.1: Metabolizma çarpanları düşürüldü (Daha az enerji harcarlar)
         this.metabolicRate = CONFIG.baseMetabolism +
-                             (this.dna.str * 0.015) +
-                             (this.dna.spd * 0.012) +
-                             (this.dna.def * 0.010);
+                             (this.dna.str * 0.005) +
+                             (this.dna.spd * 0.005) +
+                             (this.dna.def * 0.005);
 
         this.velocity = new THREE.Vector3();
         this.onGround = false;
@@ -130,7 +130,11 @@ export class Entity {
 
     takeDamage(amount, attacker) {
         if (this.isDead) return;
-        let reducedDmg = amount * (100 / (100 + this.dna.def));
+
+        // DEFANS ETKİSİ: Hasar Azaltma
+        let defenseFactor = (100 / (100 + this.dna.def));
+        let reducedDmg = amount * defenseFactor;
+
         this.health -= reducedDmg;
         if (attacker) {
             const dir = this.mesh.position.clone().sub(attacker.mesh.position).normalize();
@@ -149,13 +153,12 @@ export class Entity {
         if (killer && killer.type === 'bot') {
             cause = "Avlandı";
             if (killer.type === 'bot') {
-                // V9: Leş yeme
                 const gain = CONFIG.meatEnergy * killer.dna.diet;
                 killer.energy = Math.min(killer.energy + gain, killer.maxEnergy);
                 addLog(`Bot avlandı (Enerji +${gain.toFixed(0)})`, 'log-kill');
             }
         } else if (this.energy <= 0) {
-            cause = "AÇLIK"; // V9: Açlık ölümü artık daha olası
+            cause = "AÇLIK";
         } else if (this.age > CONFIG.maxAge) {
             cause = "Yaşlılık";
         }
@@ -169,13 +172,11 @@ export class Entity {
 
     reproduce() {
         // V9: TERMODİNAMİK ÜREME
-        // Anne kendi enerjisini çocuğa verir. Yoktan enerji var edilemez.
         const birthCost = 50;
 
-        // Güvenlik marjı: Doğumdan sonra anne hemen ölmesin diye
         if (this.energy < birthCost + 20) return;
 
-        this.energy -= birthCost; // Anneden kesildi
+        this.energy -= birthCost;
 
         const mutate = (val, maxVal) => Math.max(5, Math.min(maxVal, val * (0.9 + Math.random() * 0.2)));
         const mutate01 = (val) => Math.max(0, Math.min(1, val + (Math.random()-0.5)*0.2));
@@ -193,12 +194,9 @@ export class Entity {
         const offsetZ = (Math.random() - 0.5) * 5;
 
         const child = new Entity(this.mesh.position.x + offsetX, this.mesh.position.z + offsetZ, newDna, this.generation + 1, this.id);
-
-        // Çocuk anneden alınan enerjiyi alır
         child.energy = birthCost;
-
         state.entities.push(child);
-        addLog(`DOĞUM! Nesil ${child.generation} (E: ${birthCost})`, 'log-birth');
+        addLog(`DOĞUM! Nesil ${child.generation}`, 'log-birth');
     }
 
     eatPlant(plant) {
@@ -234,11 +232,9 @@ export class Entity {
             this.energy -= delta * 2;
         }
 
-        // V9: METABOLİK VERGİ UYGULANIYOR
         this.energy -= delta * this.metabolicRate;
 
         if (this.energy <= 0) {
-            // Enerji bitince can hızla düşer (Açlık)
             this.takeDamage(20 * delta, null);
         }
 

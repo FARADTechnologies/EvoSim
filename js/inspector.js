@@ -26,12 +26,11 @@ export function updateInspectorUI() {
     document.getElementById('ins-type').style.color = '#' + selectedBot.body.material.color.getHexString();
     document.getElementById('ins-gen').innerText = selectedBot.generation;
 
-    // V9: Metabolizma Göstergesi
+    // Metabolizma Göstergesi
     const mRate = selectedBot.metabolicRate;
     const mEl = document.getElementById('ins-metab');
     if(mEl) {
         mEl.innerText = mRate.toFixed(2) + ' / sn';
-        // Renk: Yüksekse Kırmızı, Düşükse Yeşil
         if(mRate > 2.0) mEl.style.color = '#f44336';
         else if(mRate > 1.2) mEl.style.color = '#ffeb3b';
         else mEl.style.color = '#00e676';
@@ -50,6 +49,10 @@ export function updateInspectorUI() {
     setBar('ins-str', d.str, 100);
     setBar('ins-spd', d.spd, 200);
     setBar('ins-def', d.def, 100);
+
+    // GERİ EKLENDİ: Su Korkusu ve Agresiflik UI Update
+    setBar('ins-hydro', d.hydro * 100, 100);
+    setBar('ins-agg', d.agg * 100, 100);
 
     const dietVal = d.diet * 100;
     const dietEl = document.getElementById('ins-diet');

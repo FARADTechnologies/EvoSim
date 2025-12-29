@@ -31,7 +31,7 @@ function initSim() {
         state.plants.push(new Plant());
     }
     resetHistory();
-    addLog("Simülasyon V9 Başlatıldı. 50 Bot.", "log-birth");
+    addLog("Simülasyon V9.1 Başlatıldı. 50 Bot.", "log-birth");
 }
 
 initLogPanel();
