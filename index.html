@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Survival Ecosystem V7 - Speed & Safety</title>
+    <title>Survival Ecosystem V9 - Evolutionary Truth</title>
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
         {
@@ -16,18 +16,18 @@
 </head>
 <body>
 
-    <div id="loading"><div class="loader"></div><div style="color:#666; margin-top:10px; font-size:12px;">EKOSİSTEM V7 BAŞLATILIYOR...</div></div>
+    <div id="loading"><div class="loader"></div><div style="color:#666; margin-top:10px; font-size:12px;">EVRİMSEL MANTIK YÜKLENİYOR...</div></div>
 
     <div id="canvas-container"></div>
 
     <div id="round-info">
-        NESİL <span id="dom-gen-num" style="color:#00e676">1</span>
+        NESİL <span id="dom-gen-num" style="color:#d50000">1</span>
         <div class="sub-info">DOMİNANT NESİL</div>
     </div>
 
     <div id="ui-panel">
         <div class="panel-box">
-            <h1>Analiz <span class="version">V7</span></h1>
+            <h1>Analiz <span class="version">V9</span></h1>
 
             <div class="graph-container">
                 <div class="graph-title">POPÜLASYON DAĞILIMI</div>
@@ -52,8 +52,8 @@
                 <div class="graph-title">ORT. HIZ (Av vs Avcı)</div>
                 <canvas id="graph-speed" width="220" height="60"></canvas>
                 <div class="legend">
-                    <div><span class="dot" style="background:#76ff03"></span>Av (Ortalama Hız)</div>
-                    <div><span class="dot" style="background:#f44336"></span>Avcı (Ortalama Hız)</div>
+                    <div><span class="dot" style="background:#76ff03"></span>Av</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı</div>
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:6px; color:#aaa;">
                     <div>Av: <span id="avg-prey-speed">0</span></div>
@@ -65,8 +65,8 @@
                 <div class="graph-title">ORT. GÜÇ (Av vs Avcı)</div>
                 <canvas id="graph-str" width="220" height="60"></canvas>
                 <div class="legend">
-                    <div><span class="dot" style="background:#76ff03"></span>Av (Ortalama Güç)</div>
-                    <div><span class="dot" style="background:#f44336"></span>Avcı (Ortalama Güç)</div>
+                    <div><span class="dot" style="background:#76ff03"></span>Av</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı</div>
                 </div>
                 <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:6px; color:#aaa;">
                     <div>Av: <span id="avg-prey-str">0</span></div>
@@ -86,31 +86,30 @@
 
     <div id="inspector">
         <h3 style="margin:0 0 10px 0; color:#fff; font-size:13px; border-bottom:1px solid #555; padding-bottom:5px;">
-            CANLI BİLGİSİ
+            CANLI ANALİZİ
             <span style="float:right; font-size:10px; color:#aaa; margin-top:2px;">NESİL: <span id="ins-gen" style="color:#fff">1</span></span>
         </h3>
 
-        <div class="stat-row"><span>SAĞLIK (REGEN)</span><span id="ins-hp" class="stat-val" style="color:#e91e63">0</span></div>
+        <div class="stat-row"><span>METABOLİZMA (VERGİ)</span><span id="ins-metab" class="stat-val" style="color:#ff5722">High</span></div>
+        <div style="font-size:9px; color:#888; margin-bottom:5px;">*Güçlü genler daha çok yemek gerektirir.</div>
+
+        <div class="stat-row"><span>SAĞLIK</span><span id="ins-hp" class="stat-val" style="color:#e91e63">0</span></div>
         <div class="bar-bg"><div id="bar-hp" class="bar-fill" style="background:#e91e63"></div></div>
 
         <div class="stat-row"><span>ENERJİ</span><span id="ins-nrg" class="stat-val" style="color:#ffeb3b">0</span></div>
         <div class="bar-bg"><div id="bar-nrg" class="bar-fill" style="background:#ffeb3b"></div></div>
 
-        <div class="stat-row"><span>BESLENME (DIET)</span><span id="ins-diet" class="stat-val">0</span></div>
+        <div class="stat-row"><span>BESLENME</span><span id="ins-diet" class="stat-val">0</span></div>
         <div class="bar-bg" style="background: linear-gradient(90deg, #76ff03 0%, #f44336 100%);"><div id="bar-diet" style="height:100%; width:2px; background:#fff; position:relative; transition:left 0.3s;"></div></div>
-        <div style="font-size:9px; color:#aaa; display:flex; justify-content:space-between; margin-top:-2px;"><span>OTÇUL</span><span>ETÇİL</span></div>
 
         <div class="stat-row"><span>GÜÇ (STR)</span><span id="ins-str" class="stat-val">0</span></div>
         <div class="bar-bg"><div id="bar-str" class="bar-fill" style="background:#f44336"></div></div>
 
-        <div class="stat-row"><span>HIZ (SPD - MAX 200)</span><span id="ins-spd" class="stat-val">0</span></div>
+        <div class="stat-row"><span>HIZ (SPD)</span><span id="ins-spd" class="stat-val">0</span></div>
         <div class="bar-bg"><div id="bar-spd" class="bar-fill" style="background:#4caf50"></div></div>
 
-        <div class="stat-row"><span>SU KORKUSU</span><span id="ins-hydro" class="stat-val">0</span></div>
-        <div class="bar-bg"><div id="bar-hydro" class="bar-fill" style="background:#00e676"></div></div>
-
-        <div class="stat-row"><span>AGRESİFLİK</span><span id="ins-agg" class="stat-val">0</span></div>
-        <div class="bar-bg"><div id="bar-agg" class="bar-fill" style="background:#ffeb3b"></div></div>
+        <div class="stat-row"><span>DEFANS (DEF)</span><span id="ins-def" class="stat-val">0</span></div>
+        <div class="bar-bg"><div id="bar-def" class="bar-fill" style="background:#2196f3"></div></div>
 
         <div class="stat-row"><span>TÜR</span><span id="ins-type" class="stat-val">---</span></div>
     </div>

@@ -4,6 +4,8 @@ An ecosystem and evolution simulator that runs in the browser. Bots live on an i
 
 Genes: strength, speed, defence, aggression, fear of water and diet (0 = herbivore, 1 = carnivore).
 
+Strength, speed and defence are not free: every gene point raises the energy a bot burns each second, and a birth moves energy from the mother to the child rather than creating it.
+
 ## Running
 
 The code is split into ES modules, which browsers only load over HTTP, so serve the folder instead of opening `index.html` from disk:

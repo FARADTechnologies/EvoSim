@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here.
 
+## [0.9.0] - 2025-12-29
+
+### Added
+- Metabolic cost: each point of strength, speed and defence raises the energy burned per second. Shown in the inspector.
+
+### Changed
+- A birth moves 50 energy from the mother to the child and is skipped when she cannot spare it.
+- Starving bots lose health gradually instead of almost at once.
+- Starting genes narrowed to 20–60, start population 50, more and richer plants.
+
 ## [0.8.0] - 2025-12-29
 
 ### Fixed

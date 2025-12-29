@@ -3,27 +3,24 @@ import { state } from './state.js';
 
 let graphHistory = [];
 let dietHistory = [];
-let speedHistory = []; // stores { prey: avgSpeed, pred: avgSpeed }
-// DÜZELTME 1: Değişken tanımlandı
-let strengthHistory = [];
+let speedHistory = [];
+let strengthHistory = []; // DÜZELTME: Tanımlandı
 
-// --- GRAFİK 1 (Popülasyon) ---
+// --- GRAFİKLER ---
 const gPopCanvas = document.getElementById('graph-pop');
 const gPopCtx = gPopCanvas.getContext('2d');
-
-// --- GRAFİK 2 (Beslenme) ---
 const gDietCanvas = document.getElementById('graph-diet');
 const gDietCtx = gDietCanvas.getContext('2d');
-
-// --- GRAFİK 3 (Ortalama Hızlar - Av vs Avcı) ---
 const gSpeedCanvas = document.getElementById('graph-speed');
 const gSpeedCtx = gSpeedCanvas.getContext('2d');
+const gStrCanvas = document.getElementById('graph-str');
+const gStrCtx = gStrCanvas.getContext('2d');
 
 export function resetHistory() {
     graphHistory = [];
     dietHistory = [];
-    // DÜZELTME 2: Reset fonksiyonuna eklendi
-    strengthHistory = [];
+    strengthHistory = []; // DÜZELTME
+    speedHistory = [];
 }
 
 function calculateDominantGen() {
@@ -69,8 +66,7 @@ export function updateGraph() {
     });
     if(dietHistory.length > 200) dietHistory.shift();
 
-    // compute average speeds for prey (herbivores) and predators (carnivores)
-    // NOTE: use dna.spd (gene) as the speed metric to match user expectation
+    // ORT. HIZ HESABI
     let herbSpeedSum = 0, herbCount = 0, carnSpeedSum = 0, carnCount = 0;
     alive.forEach(e => {
         if (e.dna.diet < 0.5) { herbSpeedSum += (e.dna.spd || 0); herbCount++; }
@@ -78,20 +74,19 @@ export function updateGraph() {
     });
     const avgHerb = herbCount ? (herbSpeedSum / herbCount) : 0;
     const avgCarn = carnCount ? (carnSpeedSum / carnCount) : 0;
-    // expose numeric values in UI for debugging/visibility
     const preyEl = document.getElementById('avg-prey-speed'); if (preyEl) preyEl.innerText = avgHerb.toFixed(1);
     const predEl = document.getElementById('avg-pred-speed'); if (predEl) predEl.innerText = avgCarn.toFixed(1);
     speedHistory.push({ prey: avgHerb, pred: avgCarn });
     if (speedHistory.length > 200) speedHistory.shift();
 
-    // POPULASYON
+    // POPULASYON ÇİZİMİ
     gPopCtx.clearRect(0, 0, gPopCanvas.width, gPopCanvas.height);
     const drawPopLine = (key, color) => {
         gPopCtx.beginPath(); gPopCtx.strokeStyle = color; gPopCtx.lineWidth = 2;
         for(let i=0; i<graphHistory.length; i++) {
             let x = (i / 200) * gPopCanvas.width;
             let val = graphHistory[i][key];
-            let y = gPopCanvas.height - (val / CONFIG.botCount) * gPopCanvas.height;
+            let y = gPopCanvas.height - (val / (CONFIG.botCount * 1.5)) * gPopCanvas.height;
             if(i===0) gPopCtx.moveTo(x,y); else gPopCtx.lineTo(x,y);
         }
         gPopCtx.stroke();
@@ -100,7 +95,7 @@ export function updateGraph() {
     drawPopLine('runner', '#4caf50');
     drawPopLine('tank', '#2196f3');
 
-    // BESLENME
+    // BESLENME ÇİZİMİ
     gDietCtx.clearRect(0, 0, gDietCanvas.width, gDietCanvas.height);
     const drawDietLine = (key, color) => {
         gDietCtx.beginPath(); gDietCtx.strokeStyle = color; gDietCtx.lineWidth = 2;
@@ -115,9 +110,8 @@ export function updateGraph() {
     drawDietLine('h', '#76ff03');
     drawDietLine('c', '#f44336');
 
-    // HIZ GRAFİĞİ (Av vs Avcı) - use dynamic scale based on observed speeds
+    // HIZ ÇİZİMİ
     gSpeedCtx.clearRect(0, 0, gSpeedCanvas.width, gSpeedCanvas.height);
-    // determine a sensible max for scaling to keep lines visible even if speeds are low
     const observedMax = Math.max(...speedHistory.map(s => Math.max(s.prey || 0, s.pred || 0)), 1);
     const SCALE_MAX = Math.max(50, observedMax * 1.6);
     const drawSpeedLine = (key, color) => {
@@ -133,7 +127,7 @@ export function updateGraph() {
     drawSpeedLine('prey', '#76ff03');
     drawSpeedLine('pred', '#f44336');
 
-    // GÜÇ (STR) - hesapla ortalamalar ve çiz
+    // ORT. GÜÇ HESABI VE ÇİZİMİ
     let herbStrSum = 0, herbStrCount = 0, carnStrSum = 0, carnStrCount = 0;
     alive.forEach(e => {
         if (e.dna.diet < 0.5) { herbStrSum += (e.dna.str || 0); herbStrCount++; }
@@ -147,10 +141,8 @@ export function updateGraph() {
     strengthHistory.push({ prey: avgHerbStr, pred: avgCarnStr });
     if (strengthHistory.length > 200) strengthHistory.shift();
 
-    const gStrCanvas = document.getElementById('graph-str');
-    const gStrCtx = gStrCanvas.getContext('2d');
     gStrCtx.clearRect(0, 0, gStrCanvas.width, gStrCanvas.height);
-    const STR_MAX = 100;
+    const STR_MAX = 120; // Max güç grafiği için tavan
     const drawStrLine = (key, color) => {
         gStrCtx.beginPath(); gStrCtx.strokeStyle = color; gStrCtx.lineWidth = 2;
         for (let i = 0; i < strengthHistory.length; i++) {

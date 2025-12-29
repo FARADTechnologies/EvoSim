@@ -20,9 +20,9 @@ export class Entity {
 
         if (!dna) {
             this.dna = {
-                str: 20 + Math.random() * 60,
-                spd: 20 + Math.random() * 60,
-                def: 20 + Math.random() * 60,
+                str: 20 + Math.random() * 40, // Başlangıçta çok aşırı uçuk olmasın
+                spd: 20 + Math.random() * 40,
+                def: 20 + Math.random() * 40,
                 agg: Math.random(),
                 hydro: Math.random(),
                 diet: Math.random()
@@ -38,6 +38,13 @@ export class Entity {
 
         this.maxEnergy = 100 + (this.dna.def * 0.5);
         this.energy = CONFIG.startEnergy;
+
+        // V9: METABOLİK VERGİ HESABI
+        // Her stat puanı yaşama maliyetini artırır
+        this.metabolicRate = CONFIG.baseMetabolism +
+                             (this.dna.str * 0.015) +
+                             (this.dna.spd * 0.012) +
+                             (this.dna.def * 0.010);
 
         this.velocity = new THREE.Vector3();
         this.onGround = false;
@@ -110,7 +117,6 @@ export class Entity {
 
         for(let e of state.entities) {
             if (e === this || e.isDead) continue;
-            // YAVRU KORUMASI: Kendi çocuğunsa ve yaşı 10'dan küçükse saldırma
             if (e.parentId === this.id && e.age < 10) continue;
 
             const dist = this.mesh.position.distanceTo(e.mesh.position);
@@ -143,12 +149,13 @@ export class Entity {
         if (killer && killer.type === 'bot') {
             cause = "Avlandı";
             if (killer.type === 'bot') {
+                // V9: Leş yeme
                 const gain = CONFIG.meatEnergy * killer.dna.diet;
                 killer.energy = Math.min(killer.energy + gain, killer.maxEnergy);
-                addLog(`Bot (Nesil ${killer.generation}) avlandı. (+${gain.toFixed(0)} Enerji)`, 'log-kill');
+                addLog(`Bot avlandı (Enerji +${gain.toFixed(0)})`, 'log-kill');
             }
         } else if (this.energy <= 0) {
-            cause = "Açlık";
+            cause = "AÇLIK"; // V9: Açlık ölümü artık daha olası
         } else if (this.age > CONFIG.maxAge) {
             cause = "Yaşlılık";
         }
@@ -161,8 +168,14 @@ export class Entity {
     }
 
     reproduce() {
-        // reproduction: pay energy cost and spawn one child with slight mutation
-        this.energy -= 40;
+        // V9: TERMODİNAMİK ÜREME
+        // Anne kendi enerjisini çocuğa verir. Yoktan enerji var edilemez.
+        const birthCost = 50;
+
+        // Güvenlik marjı: Doğumdan sonra anne hemen ölmesin diye
+        if (this.energy < birthCost + 20) return;
+
+        this.energy -= birthCost; // Anneden kesildi
 
         const mutate = (val, maxVal) => Math.max(5, Math.min(maxVal, val * (0.9 + Math.random() * 0.2)));
         const mutate01 = (val) => Math.max(0, Math.min(1, val + (Math.random()-0.5)*0.2));
@@ -178,11 +191,14 @@ export class Entity {
 
         const offsetX = (Math.random() - 0.5) * 5;
         const offsetZ = (Math.random() - 0.5) * 5;
-        // Pass THIS.ID as parentId
+
         const child = new Entity(this.mesh.position.x + offsetX, this.mesh.position.z + offsetZ, newDna, this.generation + 1, this.id);
-        child.energy = 50;
+
+        // Çocuk anneden alınan enerjiyi alır
+        child.energy = birthCost;
+
         state.entities.push(child);
-        addLog(`YENİ DOĞUM! Nesil ${child.generation}`, 'log-birth');
+        addLog(`DOĞUM! Nesil ${child.generation} (E: ${birthCost})`, 'log-birth');
     }
 
     eatPlant(plant) {
@@ -218,8 +234,13 @@ export class Entity {
             this.energy -= delta * 2;
         }
 
-        this.energy -= delta * CONFIG.metabolismCost;
-        if (this.energy <= 0) this.takeDamage(100 * delta, null);
+        // V9: METABOLİK VERGİ UYGULANIYOR
+        this.energy -= delta * this.metabolicRate;
+
+        if (this.energy <= 0) {
+            // Enerji bitince can hızla düşer (Açlık)
+            this.takeDamage(20 * delta, null);
+        }
 
         if (this.mesh.position.y < CONFIG.waterLevel + 0.5) {
             this.inWater = true;
@@ -299,8 +320,6 @@ export class Entity {
             if (!this.target || this.target.isDead || Math.random() < 0.05) {
                 for (let e of state.entities) {
                     if (e === this || e.isDead) continue;
-
-                    // YAVRU KORUMASI (AI Level): Kendi yavrusunu hedef seçme
                     if (e.parentId === this.id && e.age < 10) continue;
 
                     const d = this.mesh.position.distanceTo(e.mesh.position);
