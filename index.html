@@ -61,6 +61,19 @@
                 </div>
             </div>
 
+            <div class="graph-container">
+                <div class="graph-title">ORT. GÜÇ (Av vs Avcı)</div>
+                <canvas id="graph-str" width="220" height="60"></canvas>
+                <div class="legend">
+                    <div><span class="dot" style="background:#76ff03"></span>Av (Ortalama Güç)</div>
+                    <div><span class="dot" style="background:#f44336"></span>Avcı (Ortalama Güç)</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:6px; color:#aaa;">
+                    <div>Av: <span id="avg-prey-str">0</span></div>
+                    <div>Avcı: <span id="avg-pred-str">0</span></div>
+                </div>
+            </div>
+
             <div style="margin-top:5px; font-size:10px; display:flex; justify-content:space-between; border-top:1px solid #444; padding-top:5px;">
                 <span>Canlı: <span id="alive-count" style="font-weight:bold;">0</span></span>
                 <span>Bitki: <span id="plant-count" style="color:#76ff03">0</span></span>

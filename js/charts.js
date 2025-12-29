@@ -128,4 +128,35 @@ export function updateGraph() {
     };
     drawSpeedLine('prey', '#76ff03');
     drawSpeedLine('pred', '#f44336');
+
+    // GÜÇ (STR) - hesapla ortalamalar ve çiz
+    let herbStrSum = 0, herbStrCount = 0, carnStrSum = 0, carnStrCount = 0;
+    alive.forEach(e => {
+        if (e.dna.diet < 0.5) { herbStrSum += (e.dna.str || 0); herbStrCount++; }
+        else { carnStrSum += (e.dna.str || 0); carnStrCount++; }
+    });
+    const avgHerbStr = herbStrCount ? (herbStrSum / herbStrCount) : 0;
+    const avgCarnStr = carnStrCount ? (carnStrSum / carnStrCount) : 0;
+    const preyStrEl = document.getElementById('avg-prey-str'); if (preyStrEl) preyStrEl.innerText = avgHerbStr.toFixed(1);
+    const predStrEl = document.getElementById('avg-pred-str'); if (predStrEl) predStrEl.innerText = avgCarnStr.toFixed(1);
+
+    strengthHistory.push({ prey: avgHerbStr, pred: avgCarnStr });
+    if (strengthHistory.length > 200) strengthHistory.shift();
+
+    const gStrCanvas = document.getElementById('graph-str');
+    const gStrCtx = gStrCanvas.getContext('2d');
+    gStrCtx.clearRect(0, 0, gStrCanvas.width, gStrCanvas.height);
+    const STR_MAX = 100;
+    const drawStrLine = (key, color) => {
+        gStrCtx.beginPath(); gStrCtx.strokeStyle = color; gStrCtx.lineWidth = 2;
+        for (let i = 0; i < strengthHistory.length; i++) {
+            let x = (i / 200) * gStrCanvas.width;
+            let val = strengthHistory[i][key] || 0;
+            let y = gStrCanvas.height - (val / STR_MAX) * gStrCanvas.height;
+            if (i === 0) gStrCtx.moveTo(x, y); else gStrCtx.lineTo(x, y);
+        }
+        gStrCtx.stroke();
+    };
+    drawStrLine('prey', '#76ff03');
+    drawStrLine('pred', '#f44336');
 }

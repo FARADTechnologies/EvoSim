@@ -27,6 +27,7 @@ Then open <http://localhost:8000>. Three.js comes from a CDN through an import m
 - Population by body type (warrior, runner, tank)
 - Share of herbivores and carnivores
 - Average speed gene of prey and predators
+- Average strength gene of prey and predators
 
 ## Layout
 
