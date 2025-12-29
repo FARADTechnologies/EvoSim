@@ -2,6 +2,13 @@
 
 All notable changes to this project are recorded here.
 
+## [Unreleased]
+
+### Added
+- Continuous ecosystem in place of rounds: regrowing plants, a diet gene, births driven by stored energy, health regeneration and ageing.
+- Parents leave their own children alone for the first ten seconds of life.
+- Event log, dominant-generation counter and charts for body type, diet share and prey/predator speed.
+
 ## [0.1.0] - 2025-12-29
 
 ### Added

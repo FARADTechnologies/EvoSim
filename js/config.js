@@ -1,22 +1,16 @@
 // --- AYARLAR ---
 export const CONFIG = {
     worldSize: 200,
-    fenceRadius: 85, // Çit yarıçapı
+    fenceRadius: 90,
     waterLevel: -1.5,
-    botCount: 100,
+    botCount: 40,
+    maxPlants: 230,
+    plantSpawnRate: 4.0,
     gravity: -30,
-    // energy system
-    energyIdleDrain: 3.0, // per second drain when idle (increased)
-    energyMoveCost: 1.5, // multiplier for movement speed (increased)
-    energyAttackCost: 8, // cost per attack
-    energyGainOnKill: 30, // flat energy gain on kill
-    // AI / scent
-    scentRange: 60,
-    fenceAvoidDistance: 10,
-    mateRange: 6,
-    reproductionMaxPopulation: 1500,
-    // spawn bias: push spawns toward center/top and to the right
-    spawnOffsetX: 20,
-    spawnInnerRadiusFactor: 0.45,
-    spawnMinElevationAboveWater: 1.0
+    reproThreshold: 130,
+    startEnergy: 90,
+    plantEnergy: 50,
+    meatEnergy: 90,
+    metabolismCost: 1.2,
+    maxAge: 400
 };

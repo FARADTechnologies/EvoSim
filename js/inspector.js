@@ -2,76 +2,49 @@ import * as THREE from 'three';
 import { state } from './state.js';
 import { scene, camera } from './scene.js';
 
-// --- RAYCASTER ---
+// --- INPUT ---
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 export function initInspector() {
-    window.addEventListener('mousedown', (event) => {
-        if(event.target.closest('#next-round-btn')) return;
-
-        if(!state.isSpectating && !state.playerRef.isDead && event.button === 0) {
-            state.playerRef.attack();
-        }
-
-        mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
+    window.addEventListener('mousedown', (e) => {
+        mouse.x = (e.clientX/window.innerWidth)*2-1; mouse.y = -(e.clientY/window.innerHeight)*2+1;
         raycaster.setFromCamera(mouse, camera);
-        const intersects = raycaster.intersectObjects(scene.children, true);
-
-        let clickedBot = null;
-        for(let hit of intersects) {
-            if(hit.object.userData && hit.object.userData.entity) {
-                clickedBot = hit.object.userData.entity;
-                break;
-            }
-        }
-
-        if(clickedBot && clickedBot.type === 'bot') {
-            state.selectedBot = clickedBot;
-            updateInspectorUI();
-            document.getElementById('inspector').style.display = 'block';
-        } else {
-            state.selectedBot = null;
-            document.getElementById('inspector').style.display = 'none';
-        }
+        const hits = raycaster.intersectObjects(scene.children, true);
+        let t = null;
+        for(let h of hits) { if(h.object.userData && h.object.userData.entity) { t = h.object.userData.entity; break; } }
+        if(t) { state.selectedBot = t; updateInspectorUI(); document.getElementById('inspector').style.display = 'block'; }
+        else { state.selectedBot = null; document.getElementById('inspector').style.display = 'none'; }
     });
 }
 
 export function updateInspectorUI() {
     const selectedBot = state.selectedBot;
-    if(!selectedBot || selectedBot.isDead) {
-        document.getElementById('inspector').style.display = 'none';
-        return;
-    }
+    if(!selectedBot || selectedBot.isDead) { document.getElementById('inspector').style.display = 'none'; return; }
     const d = selectedBot.dna;
     document.getElementById('ins-type').innerText = selectedBot.species.toUpperCase();
     document.getElementById('ins-type').style.color = '#' + selectedBot.body.material.color.getHexString();
+    document.getElementById('ins-gen').innerText = selectedBot.generation;
 
-    document.getElementById('ins-str').innerText = d.str.toFixed(0);
-    document.getElementById('bar-str').style.width = Math.min(100, d.str) + '%';
+    const setBar = (id, current, max) => {
+        const el = document.getElementById(id);
+        if(el) el.innerText = Math.floor(current);
+        const bar = document.getElementById('bar-'+id.split('-')[1]);
+        if(bar) bar.style.width = Math.min(100, (current/max)*100) + '%';
+    }
 
-    document.getElementById('ins-spd').innerText = d.spd.toFixed(0);
-    document.getElementById('bar-spd').style.width = Math.min(100, d.spd) + '%';
+    setBar('ins-hp', selectedBot.health, selectedBot.maxHealth);
+    setBar('ins-nrg', selectedBot.energy, selectedBot.maxEnergy);
 
-    document.getElementById('ins-def').innerText = d.def.toFixed(0);
-    document.getElementById('bar-def').style.width = Math.min(100, d.def) + '%';
+    setBar('ins-str', d.str, 100);
+    setBar('ins-spd', d.spd, 200); // UI MAX VALUE 200
+    setBar('ins-def', d.def, 100);
+    setBar('ins-hydro', d.hydro * 100, 100);
+    setBar('ins-agg', d.agg * 100, 100);
 
-    document.getElementById('ins-hydro').innerText = (d.hydro * 100).toFixed(0);
-    document.getElementById('bar-hydro').style.width = (d.hydro * 100) + '%';
-
-    document.getElementById('ins-agg').innerText = (d.agg * 100).toFixed(0);
-    document.getElementById('bar-agg').style.width = (d.agg * 100) + '%';
-
-    document.getElementById('ins-hp').innerText = selectedBot.health.toFixed(0) + ' / ' + selectedBot.maxHealth.toFixed(0);
-    const hpPct = Math.max(0, Math.min(1, selectedBot.health / selectedBot.maxHealth));
-    document.getElementById('bar-hp').style.width = (hpPct * 100) + '%';
-
-    document.getElementById('ins-energy').innerText = Math.max(0, selectedBot.energy).toFixed(0) + ' / ' + selectedBot.maxEnergy.toFixed(0);
-    const ePct = Math.max(0, Math.min(1, selectedBot.energy / selectedBot.maxEnergy));
-    document.getElementById('bar-energy').style.width = (ePct * 100) + '%';
-
-    document.getElementById('ins-scent').innerText = (d.scent * 100).toFixed(0);
-    document.getElementById('bar-scent').style.width = Math.min(100, d.scent * 100) + '%';
+    const dietVal = d.diet * 100;
+    const dietEl = document.getElementById('ins-diet');
+    if(dietEl) dietEl.innerText = dietVal.toFixed(0) + '%';
+    const dietBar = document.getElementById('bar-diet');
+    if(dietBar) dietBar.style.left = dietVal + '%';
 }

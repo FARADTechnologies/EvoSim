@@ -1,6 +1,8 @@
 # EvoSim
 
-A small evolution simulator that runs in the browser. A hundred bots are dropped on an island, each carrying genes for strength, speed, defence, aggression, fear of water and scent. They fight, drown if they linger in the water, and pair up to reproduce. When at most one bot is left the round ends, and the survivors' genes, recombined and mutated, seed the next generation.
+An ecosystem and evolution simulator that runs in the browser. Bots live on an island ringed by water. Plants keep regrowing on dry land, and a diet gene decides whether a bot grazes or hunts other bots. Every bot burns energy to stay alive; once it has saved enough it gives birth to a mutated copy of itself, so over time the population drifts toward whatever keeps bots fed.
+
+Genes: strength, speed, defence, aggression, fear of water and diet (0 = herbivore, 1 = carnivore).
 
 ## Running
 
@@ -17,28 +19,28 @@ Then open <http://localhost:8000>. Three.js comes from a CDN through an import m
 | Input | Action |
 | --- | --- |
 | Drag / right drag / scroll | Rotate, pan and zoom the camera |
-| Left click | Inspect a bot's genes |
-| W A S D, click | Move and attack as the player bot |
-| K | Switch to spectator mode |
+| Left click | Inspect a bot |
+| *Olay Günlüğü* | Births, kills and deaths as they happen |
 
-Ticking *Seed başlat* restarts the population from identical genes derived from the seed, which makes runs repeatable.
+## Charts
+
+- Population by body type (warrior, runner, tank)
+- Share of herbivores and carnivores
+- Average speed gene of prey and predators
 
 ## Layout
 
 ```
-index.html          page markup
-css/style.css       panels and overlays
-js/config.js        world, energy and spawn parameters
-js/state.js         state shared between modules
-js/rng.js           seeded random numbers
-js/scene.js         renderer, camera, lights and orbit controls
-js/terrain.js       island height function and world meshes
-js/instancing.js    one instanced mesh that draws every bot
-js/spatial-grid.js  neighbour lookups
-js/entity.js        bot genes, physics and behaviour
-js/rounds.js        rounds, mating and the next generation
-js/charts.js        population chart
-js/inspector.js     click-to-inspect panel
-js/player.js        player input and spectator mode
-js/main.js          start-up and the frame loop
+index.html        page markup
+css/style.css     panels and overlays
+js/config.js      world, food and energy parameters
+js/state.js       state shared between modules
+js/scene.js       renderer, camera and lights
+js/terrain.js     island height function and world meshes
+js/log.js         event log panel
+js/plant.js       regrowing plants
+js/entity.js      bot genes, physics and behaviour
+js/charts.js      live charts
+js/inspector.js   click-to-inspect panel
+js/main.js        start-up and the frame loop
 ```

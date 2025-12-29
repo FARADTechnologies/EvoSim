@@ -1,110 +1,122 @@
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 import { state } from './state.js';
+import { scene } from './scene.js';
 import { getElevation } from './terrain.js';
-import { InstanceManager } from './instancing.js';
-import { spatialGrid } from './spatial-grid.js';
+import { addLog } from './log.js';
 import { updateInspectorUI } from './inspector.js';
-import { checkRoundEnd } from './rounds.js';
-import { enterSpectatorMode } from './player.js';
 
-// --- BOT SINIFI VE MANTIK ---
+// --- BOT SINIFI ---
 export class Entity {
-    constructor(type, x, z, dna = null) {
-        this.type = type;
+    constructor(x, z, dna = null, generation = 1, parentId = null) {
+        this.id = Math.random(); // Unique ID
+        this.parentId = parentId; // Parent ID for safe period
+        this.type = 'bot';
         this.isDead = false;
         this.dyingTimer = 0;
-        this.drownTimer = 0; // Boğulma sayacı
-        this.sex = Math.random() < 0.5 ? 'male' : 'female';
+        this.age = 0;
+        this.drownTimer = 0;
+        this.generation = generation;
 
-        // GENETIK & STATLAR
         if (!dna) {
-            // Random Genler (İlk Nesil)
             this.dna = {
-                str: 20 + Math.random() * 60, // Güç
-                spd: 20 + Math.random() * 60, // Hız
-                def: 20 + Math.random() * 60, // Dayanıklılık
-                agg: Math.random(),           // Agresiflik
-                hydro: Math.random(),         // SU KORKUSU (0: Sevmez, 1: Nefret Eder/Kaçar)
-                scent: Math.random() * 0.12  // Koku algısı (zayıf başlar)
+                str: 20 + Math.random() * 60,
+                spd: 20 + Math.random() * 60,
+                def: 20 + Math.random() * 60,
+                agg: Math.random(),
+                hydro: Math.random(),
+                diet: Math.random()
             };
         } else {
             this.dna = dna;
         }
 
-        // Statları oyun içi değerlere çevirme
         this.maxHealth = 100 + (this.dna.def * 2);
         this.health = this.maxHealth;
         this.damage = 10 + (this.dna.str * 0.5);
+        this.speed = 10 + (this.dna.spd * 0.08);
 
-        let baseSpeed = 10;
-        this.speed = baseSpeed + (this.dna.spd * 0.08);
+        this.maxEnergy = 100 + (this.dna.def * 0.5);
+        this.energy = CONFIG.startEnergy;
 
-        // Energy
-        this.maxEnergy = 100 + (this.dna.def * 1.5);
-        this.energy = this.maxEnergy;
-
-        // Fizik
         this.velocity = new THREE.Vector3();
         this.onGround = false;
         this.attackCooldown = 0;
         this.target = null;
         this.inWater = false;
 
-        // Tür Belirleme
         this.species = 'balanced';
         let maxStat = Math.max(this.dna.str, this.dna.spd, this.dna.def);
         let color = 0xcccccc;
 
-        if (type === 'player') {
-            color = 0xffffff;
-        } else {
-            if (maxStat === this.dna.str && this.dna.str > 40) { this.species = 'warrior'; color = 0xf44336; }
-            else if (maxStat === this.dna.spd && this.dna.spd > 40) { this.species = 'runner'; color = 0x4caf50; }
-            else if (maxStat === this.dna.def && this.dna.def > 40) { this.species = 'tank'; color = 0x2196f3; }
-        }
+        if (maxStat === this.dna.str && this.dna.str > 40) { this.species = 'warrior'; color = 0xf44336; }
+        else if (maxStat === this.dna.spd && this.dna.spd > 40) { this.species = 'runner'; color = 0x4caf50; }
+        else if (maxStat === this.dna.def && this.dna.def > 40) { this.species = 'tank'; color = 0x2196f3; }
 
-        // Mesh Oluşturma
-        // Lightweight Object3D for logic (not added to scene). Visuals handled by InstancedMesh.
-        this.mesh = new THREE.Object3D();
+        this.mesh = new THREE.Group();
         const startY = getElevation(x,z) + 2;
         this.mesh.position.set(x, startY, z);
         this.scale = 1.5;
         this.mesh.scale.set(this.scale, this.scale, this.scale);
-        this.mesh.quaternion.set(0,0,0,1);
 
-        // allocate instance id and register in grid
-        this.instanceId = InstanceManager.alloc(color);
-        const q = new THREE.Quaternion();
-        const s = new THREE.Vector3(this.scale, this.scale, this.scale);
-        InstanceManager.setMatrix(this.instanceId, this.mesh.position, q, s);
-        InstanceManager.setColor(this.instanceId, color);
-        spatialGrid.add(this);
+        const mat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.5 });
+        this.body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.3), mat);
+        this.body.position.y = 0.7;
+        this.body.castShadow = true;
+        this.mesh.add(this.body);
+
+        this.head = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.35), mat);
+        this.head.position.y = 1.3;
+        this.body.add(this.head);
+
+        // Göz Rengi (Diyet)
+        const eyeColor = this.dna.diet < 0.5 ? 0x76ff03 : 0xf44336;
+        const eyeMat = new THREE.MeshBasicMaterial({ color: eyeColor });
+        const eyeGeo = new THREE.BoxGeometry(0.1, 0.05, 0.1);
+        const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(0.1, 0, 0.18);
+        const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(-0.1, 0, 0.18);
+        this.head.add(eyeL, eyeR);
+
+        const createLimb = (mx, my) => {
+            const g = new THREE.Group();
+            g.position.set(mx, my, 0);
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.15), mat);
+            m.position.y = -0.3; m.castShadow = true; g.add(m);
+            return { pivot: g };
+        };
+        this.armL = createLimb(0.35, 1.0);
+        this.armR = createLimb(-0.35, 1.0);
+        this.legL = createLimb(0.15, 0.35);
+        this.legR = createLimb(-0.15, 0.35);
+        this.mesh.add(this.armL.pivot, this.armR.pivot, this.legL.pivot, this.legR.pivot);
+
+        this.sword = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 0.1), new THREE.MeshStandardMaterial({color: 0xeeeeee}));
+        this.sword.position.set(0, -0.4, 0.3);
+        this.sword.rotation.x = Math.PI / 2;
+        this.armR.pivot.add(this.sword);
+
+        this.body.userData = { entity: this };
+        this.head.userData = { entity: this };
+        scene.add(this.mesh);
     }
 
     attack() {
         if (this.attackCooldown > 0) return;
-        // attack consumes energy
-        this.energy -= CONFIG.energyAttackCost;
-        if (this.energy <= 0) { this.takeDamage(999, null); return; }
-
-        // Instanced botların kol modeli yok; animasyon sadece kol varsa oynar
-        if (this.armR) {
-            this.armR.pivot.rotation.x = -Math.PI / 2;
-            setTimeout(() => { if(!this.isDead) this.armR.pivot.rotation.x = 0; }, 200);
-        }
+        this.armR.pivot.rotation.x = -Math.PI / 2;
+        setTimeout(() => { if(!this.isDead) this.armR.pivot.rotation.x = 0; }, 200);
 
         const hitDist = 2.5 * this.scale;
         const forward = new THREE.Vector3(0,0,1).applyQuaternion(this.mesh.quaternion);
 
         for(let e of state.entities) {
             if (e === this || e.isDead) continue;
+            // YAVRU KORUMASI: Kendi çocuğunsa ve yaşı 10'dan küçükse saldırma
+            if (e.parentId === this.id && e.age < 10) continue;
+
             const dist = this.mesh.position.distanceTo(e.mesh.position);
             if (dist < hitDist) {
                 const dirToTgt = e.mesh.position.clone().sub(this.mesh.position).normalize();
-                if (forward.dot(dirToTgt) > 0.5) {
-                    e.takeDamage(this.damage, this);
-                }
+                if (forward.dot(dirToTgt) > 0.5) e.takeDamage(this.damage, this);
             }
         }
         this.attackCooldown = 0.8;
@@ -112,20 +124,14 @@ export class Entity {
 
     takeDamage(amount, attacker) {
         if (this.isDead) return;
-
         let reducedDmg = amount * (100 / (100 + this.dna.def));
         this.health -= reducedDmg;
-
         if (attacker) {
             const dir = this.mesh.position.clone().sub(attacker.mesh.position).normalize();
             this.velocity.add(dir.multiplyScalar(8));
         }
-
         if (state.selectedBot === this) updateInspectorUI();
-
-        if (this.health <= 0) {
-            this.die(attacker);
-        }
+        if (this.health <= 0) this.die(attacker);
     }
 
     die(killer) {
@@ -133,21 +139,60 @@ export class Entity {
         this.isDead = true;
         this.dyingTimer = 2.0;
 
-        if (this.type === 'player') {
-            enterSpectatorMode();
+        let cause = "Doğal Sebep";
+        if (killer && killer.type === 'bot') {
+            cause = "Avlandı";
+            if (killer.type === 'bot') {
+                const gain = CONFIG.meatEnergy * killer.dna.diet;
+                killer.energy = Math.min(killer.energy + gain, killer.maxEnergy);
+                addLog(`Bot (Nesil ${killer.generation}) avlandı. (+${gain.toFixed(0)} Enerji)`, 'log-kill');
+            }
+        } else if (this.energy <= 0) {
+            cause = "Açlık";
+        } else if (this.age > CONFIG.maxAge) {
+            cause = "Yaşlılık";
         }
+
+        addLog(`Bot (Nesil ${this.generation}) öldü (${cause}).`, 'log-death');
 
         this.mesh.traverse((child) => {
-            // using instanced mesh colors now
-            if (this.instanceId !== undefined) InstanceManager.setColor(this.instanceId, 0x222222);
+            if(child.isMesh) child.material = new THREE.MeshBasicMaterial({color: 0x222222});
         });
+    }
 
-        // reward energy to killer (if present)
-        if (killer && killer.energy !== undefined) {
-            killer.energy = Math.min(killer.maxEnergy, killer.energy + (this.maxEnergy * 0.5) + CONFIG.energyGainOnKill);
+    reproduce() {
+        // reproduction: pay energy cost and spawn one child with slight mutation
+        this.energy -= 40;
+
+        const mutate = (val, maxVal) => Math.max(5, Math.min(maxVal, val * (0.9 + Math.random() * 0.2)));
+        const mutate01 = (val) => Math.max(0, Math.min(1, val + (Math.random()-0.5)*0.2));
+
+        const newDna = {
+            str: mutate(this.dna.str, 100),
+            spd: mutate(this.dna.spd, 100),
+            def: mutate(this.dna.def, 100),
+            agg: mutate01(this.dna.agg),
+            hydro: mutate01(this.dna.hydro),
+            diet: mutate01(this.dna.diet)
+        };
+
+        const offsetX = (Math.random() - 0.5) * 5;
+        const offsetZ = (Math.random() - 0.5) * 5;
+        // Pass THIS.ID as parentId
+        const child = new Entity(this.mesh.position.x + offsetX, this.mesh.position.z + offsetZ, newDna, this.generation + 1, this.id);
+        child.energy = 50;
+        state.entities.push(child);
+        addLog(`YENİ DOĞUM! Nesil ${child.generation}`, 'log-birth');
+    }
+
+    eatPlant(plant) {
+        const gain = CONFIG.plantEnergy * (1.0 - this.dna.diet);
+        if (gain > 5) {
+            this.energy = Math.min(this.energy + gain, this.maxEnergy);
+            scene.remove(plant.mesh);
+            const idx = state.plants.indexOf(plant);
+            if(idx > -1) state.plants.splice(idx, 1);
         }
-
-        checkRoundEnd();
     }
 
     update(delta, time) {
@@ -156,45 +201,36 @@ export class Entity {
                 this.dyingTimer -= delta;
                 this.mesh.rotation.x = THREE.MathUtils.lerp(this.mesh.rotation.x, -Math.PI/2, delta * 5);
                 this.mesh.position.y -= delta * 0.5;
-                // update instanced transform
-                if (this.instanceId !== undefined) InstanceManager.setMatrix(this.instanceId, this.mesh.position, this.mesh.quaternion, new THREE.Vector3(this.scale, this.scale, this.scale));
-                if (this.dyingTimer <= 0) {
-                    // free instance and remove from grid
-                    if (this.instanceId !== undefined) {
-                        InstanceManager.free(this.instanceId);
-                        spatialGrid.remove(this);
-                    }
-                    this.dyingTimer = -1;
-                }
+                if (this.dyingTimer <= 0) { scene.remove(this.mesh); this.dyingTimer = -1; }
             }
             return;
         }
 
-        // SU KONTROLÜ VE HASARI
-        // Su seviyesi biraz altında kabul edelim (Ayaklar suya girince değil, bel hizası)
+        this.age += delta;
+
+        if (this.energy > CONFIG.reproThreshold) {
+            this.reproduce();
+        }
+
+        if (this.energy > this.maxEnergy * 0.5 && this.health < this.maxHealth) {
+            const healRate = 5 * delta;
+            this.health = Math.min(this.health + healRate, this.maxHealth);
+            this.energy -= delta * 2;
+        }
+
+        this.energy -= delta * CONFIG.metabolismCost;
+        if (this.energy <= 0) this.takeDamage(100 * delta, null);
+
         if (this.mesh.position.y < CONFIG.waterLevel + 0.5) {
             this.inWater = true;
             this.drownTimer += delta;
-
-            // Her 0.5 saniyede bir hasar
-            if (this.drownTimer > 0.5) {
-                this.takeDamage(10, null); // Doğa hasarı
-                this.drownTimer = 0;
-                // Kabarcık efekti eklenebilir ama basit tutuyoruz
-            }
-
-            // Suda hareket etmek çok yavaşlar
-            this.velocity.x *= 0.8;
-            this.velocity.z *= 0.8;
+            if (this.drownTimer > 0.5) { this.takeDamage(10, null); this.drownTimer = 0; }
+            this.velocity.x *= 0.8; this.velocity.z *= 0.8;
         } else {
-            this.inWater = false;
-            this.drownTimer = 0;
+            this.inWater = false; this.drownTimer = 0;
         }
 
-        if (!this.onGround) {
-            this.velocity.y += CONFIG.gravity * delta;
-        }
-
+        if (!this.onGround) this.velocity.y += CONFIG.gravity * delta;
         this.mesh.position.addScaledVector(this.velocity, delta);
 
         const groundY = getElevation(this.mesh.position.x, this.mesh.position.z);
@@ -207,159 +243,118 @@ export class Entity {
         }
 
         const distFromCenter = Math.sqrt(this.mesh.position.x**2 + this.mesh.position.z**2);
-        // gentle avoid fence: if very close to fence, steer inward
-        if (distFromCenter > CONFIG.fenceRadius - CONFIG.fenceAvoidDistance) {
-            const centerDir = new THREE.Vector3(0,0,0).sub(this.mesh.position).normalize();
-            const avoidStrength = (distFromCenter - (CONFIG.fenceRadius - CONFIG.fenceAvoidDistance)) / CONFIG.fenceAvoidDistance;
-            this.velocity.x += centerDir.x * this.speed * delta * (1.5 * avoidStrength);
-            this.velocity.z += centerDir.z * this.speed * delta * (1.5 * avoidStrength);
-        }
-
         if (distFromCenter > CONFIG.fenceRadius - 1) {
             const angle = Math.atan2(this.mesh.position.z, this.mesh.position.x);
             this.mesh.position.x = Math.cos(angle) * (CONFIG.fenceRadius - 1.1);
             this.mesh.position.z = Math.sin(angle) * (CONFIG.fenceRadius - 1.1);
-            this.velocity.x *= -0.5;
-            this.velocity.z *= -0.5;
+            this.velocity.x *= -0.5; this.velocity.z *= -0.5;
         }
 
-        this.velocity.x *= 0.9;
-        this.velocity.z *= 0.9;
-
+        this.velocity.x *= 0.9; this.velocity.z *= 0.9;
         if (this.attackCooldown > 0) this.attackCooldown -= delta;
 
-        // update instanced transform and spatial grid entry
-        if (this.instanceId !== undefined) {
-            InstanceManager.setMatrix(this.instanceId, this.mesh.position, this.mesh.quaternion, new THREE.Vector3(this.scale, this.scale, this.scale));
-            spatialGrid.move(this, this.mesh.position.x, this.mesh.position.z);
-        }
-
-        if (this.type === 'bot') {
-            this.updateAI(delta);
-        }
-
-        // Energy drain: movement + idle
-        const horizSpeedNow = Math.sqrt(this.velocity.x**2 + this.velocity.z**2);
-        this.energy -= horizSpeedNow * CONFIG.energyMoveCost * delta;
-        this.energy -= CONFIG.energyIdleDrain * delta * 0.2;
-        if (this.energy <= 0 && !this.isDead) {
-            this.takeDamage(999, null);
-        }
+        this.updateAI(delta);
 
         const speed = Math.sqrt(this.velocity.x**2 + this.velocity.z**2);
-        if (this.body && this.legL && this.legR && this.armL && this.armR) {
-            if (speed > 0.5) {
-                const t = time * 12;
-                this.legL.pivot.rotation.x = Math.sin(t) * 0.7;
-                this.legR.pivot.rotation.x = Math.sin(t + Math.PI) * 0.7;
-                this.armL.pivot.rotation.x = Math.sin(t + Math.PI) * 0.6;
-                if(this.attackCooldown <= 0) this.armR.pivot.rotation.x = Math.sin(t) * 0.6;
-                this.body.position.y = 0.7 + Math.abs(Math.sin(t*2)) * 0.05;
-            } else {
-                this.legL.pivot.rotation.x = THREE.MathUtils.lerp(this.legL.pivot.rotation.x, 0, 0.1);
-                this.legR.pivot.rotation.x = THREE.MathUtils.lerp(this.legR.pivot.rotation.x, 0, 0.1);
-                this.body.position.y = THREE.MathUtils.lerp(this.body.position.y, 0.7, 0.1);
-            }
+        if (speed > 0.5) {
+            const t = time * 12;
+            this.legL.pivot.rotation.x = Math.sin(t) * 0.7;
+            this.legR.pivot.rotation.x = Math.sin(t + Math.PI) * 0.7;
+            this.armL.pivot.rotation.x = Math.sin(t + Math.PI) * 0.6;
+            if(this.attackCooldown <= 0) this.armR.pivot.rotation.x = Math.sin(t) * 0.6;
+            this.body.position.y = 0.7 + Math.abs(Math.sin(t*2)) * 0.05;
+        } else {
+            this.legL.pivot.rotation.x = THREE.MathUtils.lerp(this.legL.pivot.rotation.x, 0, 0.1);
+            this.legR.pivot.rotation.x = THREE.MathUtils.lerp(this.legR.pivot.rotation.x, 0, 0.1);
+            this.body.position.y = THREE.MathUtils.lerp(this.body.position.y, 0.7, 0.1);
         }
     }
 
     updateAI(delta) {
-        // SUDAN KAÇIŞ MANTIĞI (ÖNCELİKLİ)
-        // İlerideki arazi yüksekliğini kontrol et (guard normalize)
-        let lookAhead;
-        if (this.velocity.lengthSq() > 1e-4) lookAhead = this.velocity.clone().normalize().multiplyScalar(4);
-        else {
-            // kullanıcının baktığı yönden ileri doğru
-            lookAhead = new THREE.Vector3(0,0,1).applyQuaternion(this.mesh.quaternion).multiplyScalar(4);
-        }
+        const lookAhead = this.velocity.clone().normalize().multiplyScalar(4);
         const futureX = this.mesh.position.x + lookAhead.x;
         const futureZ = this.mesh.position.z + lookAhead.z;
         const futureY = getElevation(futureX, futureZ);
-
-        // Eğer zaten sudaysa VEYA gideceği yer suysa
         const dangerZone = (this.inWater || futureY < CONFIG.waterLevel + 1.5);
+
         if (dangerZone && Math.random() < this.dna.hydro) {
             const centerDir = new THREE.Vector3(0,0,0).sub(this.mesh.position).normalize();
             this.velocity.x += centerDir.x * this.speed * delta * 4;
             this.velocity.z += centerDir.z * this.speed * delta * 4;
-            const angle = Math.atan2(centerDir.z, centerDir.x);
+            const angle = Math.atan2(centerDir.x, centerDir.z);
             const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle);
             this.mesh.quaternion.slerp(q, 0.2);
             return;
         }
 
-        // Hedef Seçimi (Görüş + Koku + Keşif)
-        let visibleTarget = null;
-        let minDist = 9999;
-        // query spatial grid for nearby entities
-        const nearby = spatialGrid.getNeighbors(this, 60);
-        for (let e of nearby) {
-            if (e === this || e.isDead) continue;
-            const dirTo = e.mesh.position.clone().sub(this.mesh.position);
-            const dist = dirTo.length();
-            if (dist < 60) {
-                const forward = new THREE.Vector3(0,0,1).applyQuaternion(this.mesh.quaternion);
-                const dirN = dirTo.clone().normalize();
-                if (forward.dot(dirN) > 0.5) {
-                    if (dist < minDist) { minDist = dist; visibleTarget = e; }
-                }
-            }
-        }
+        let bestTarget = null;
+        let minDist = 60;
 
-        if (visibleTarget) {
-            this.target = visibleTarget;
+        if (this.dna.diet < 0.5) {
+            for (let p of state.plants) {
+                const d = this.mesh.position.distanceTo(p.mesh.position);
+                if (d < minDist) { minDist = d; bestTarget = { type: 'plant', obj: p }; }
+            }
         } else {
-            // scent detection (zayıf) - detect by scent * (1/dist)
-            let bestScent = 0;
-            let scentTarget = null;
-            const near = spatialGrid.getNeighbors(this, CONFIG.scentRange);
-            for (let e of near) {
-                if (e === this || e.isDead) continue;
-                const d = this.mesh.position.distanceTo(e.mesh.position);
-                if (d > CONFIG.scentRange) continue;
-                const s = (e.dna.scent || 0) / (d + 1);
-                if (s > bestScent) { bestScent = s; scentTarget = e; }
-            }
-            if (scentTarget && Math.random() < 0.6) {
-                this.target = scentTarget;
-            } else {
-                // explore / wander
-                if (Math.random() < 0.02) this.wanderAngle = (Math.random() * Math.PI * 2);
-                if (this.wanderAngle) {
-                    this.velocity.x += Math.sin(this.wanderAngle) * this.speed * delta * 0.8;
-                    this.velocity.z += Math.cos(this.wanderAngle) * this.speed * delta * 0.8;
-                    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), this.wanderAngle);
-                    this.mesh.quaternion.slerp(q, 0.05);
+            if (!this.target || this.target.isDead || Math.random() < 0.05) {
+                for (let e of state.entities) {
+                    if (e === this || e.isDead) continue;
+
+                    // YAVRU KORUMASI (AI Level): Kendi yavrusunu hedef seçme
+                    if (e.parentId === this.id && e.age < 10) continue;
+
+                    const d = this.mesh.position.distanceTo(e.mesh.position);
+                    if (d < minDist) { minDist = d; bestTarget = { type: 'bot', obj: e }; }
                 }
-                this.target = null;
+            } else {
+                bestTarget = { type: 'bot', obj: this.target };
             }
         }
 
-        // Eğer hedef varsa takip et veya kaç
-        if (this.target) {
-            const dist = this.mesh.position.distanceTo(this.target.mesh.position);
-            const dir = this.target.mesh.position.clone().sub(this.mesh.position).normalize();
-            const healthPct = this.health / this.maxHealth;
-            let shouldFlee = false;
-            if (healthPct < 0.3) shouldFlee = true;
-            if (this.dna.agg < 0.3 && healthPct < 0.8) shouldFlee = true;
-            if (shouldFlee) {
-                this.velocity.x -= dir.x * this.speed * delta * 2;
-                this.velocity.z -= dir.z * this.speed * delta * 2;
-                const fleeAngle = Math.atan2(-dir.z, -dir.x);
-                const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), fleeAngle);
-                this.mesh.quaternion.slerp(q, 0.1);
-            } else {
-                const targetAngle = Math.atan2(dir.z, dir.x);
-                const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), targetAngle);
-                this.mesh.quaternion.slerp(q, 0.1);
-                if (dist > 3) {
-                    this.velocity.x += dir.x * this.speed * delta * 2;
-                    this.velocity.z += dir.z * this.speed * delta * 2;
-                    if (this.onGround && Math.random() < 0.01) this.velocity.y = 8;
-                } else {
-                    this.attack();
+        if (bestTarget) {
+            if (bestTarget.type === 'plant') {
+                const dir = bestTarget.obj.mesh.position.clone().sub(this.mesh.position).normalize();
+                this.velocity.x += dir.x * this.speed * delta * 2;
+                this.velocity.z += dir.z * this.speed * delta * 2;
+
+                if (this.mesh.position.distanceTo(bestTarget.obj.mesh.position) < 2.0) {
+                    this.eatPlant(bestTarget.obj);
                 }
+
+                const angle = Math.atan2(dir.x, dir.z);
+                this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
+
+            } else if (bestTarget.type === 'bot') {
+                this.target = bestTarget.obj;
+                const dist = this.mesh.position.distanceTo(this.target.mesh.position);
+                const dir = this.target.mesh.position.clone().sub(this.mesh.position).normalize();
+                const healthPct = this.health / this.maxHealth;
+                let shouldFlee = (healthPct < 0.3) || (this.dna.agg < 0.3 && healthPct < 0.8);
+
+                if (shouldFlee) {
+                    this.velocity.x -= dir.x * this.speed * delta * 2;
+                    this.velocity.z -= dir.z * this.speed * delta * 2;
+                    const angle = Math.atan2(-dir.x, -dir.z);
+                    this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
+                } else {
+                    const angle = Math.atan2(dir.x, dir.z);
+                    this.mesh.quaternion.slerp(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), angle), 0.1);
+                    if (dist > 3) {
+                        this.velocity.x += dir.x * this.speed * delta * 2;
+                        this.velocity.z += dir.z * this.speed * delta * 2;
+                        if (this.onGround && Math.random() < 0.01) this.velocity.y = 8;
+                    } else {
+                        this.attack();
+                    }
+                }
+            }
+        } else {
+            if (Math.random() < 0.02) this.wanderAngle = (Math.random() * Math.PI * 2);
+            if (this.wanderAngle) {
+                this.velocity.x += Math.sin(this.wanderAngle) * this.speed * delta * 0.5;
+                this.velocity.z += Math.cos(this.wanderAngle) * this.speed * delta * 0.5;
+                const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), this.wanderAngle);
+                this.mesh.quaternion.slerp(q, 0.05);
             }
         }
     }
