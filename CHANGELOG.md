@@ -9,6 +9,9 @@ All notable changes to this project are recorded here.
 - Parents leave their own children alone for the first ten seconds of life.
 - Event log, dominant-generation counter and charts for body type, diet share and prey/predator speed.
 
+### Experimental
+- Two children per birth at a cost of 60 energy, and a speed gene that may mutate up to 200.
+
 ## [0.1.0] - 2025-12-29
 
 ### Added

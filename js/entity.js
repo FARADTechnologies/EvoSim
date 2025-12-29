@@ -161,28 +161,35 @@ export class Entity {
     }
 
     reproduce() {
-        // reproduction: pay energy cost and spawn one child with slight mutation
-        this.energy -= 40;
+        // keep base cost but spawn multiple children to increase repro rate
+        this.energy -= 60;
 
+        // Mutasyon Fonksiyonu: Standartlar için 100 max, Hız için 200 max
         const mutate = (val, maxVal) => Math.max(5, Math.min(maxVal, val * (0.9 + Math.random() * 0.2)));
         const mutate01 = (val) => Math.max(0, Math.min(1, val + (Math.random()-0.5)*0.2));
 
-        const newDna = {
-            str: mutate(this.dna.str, 100),
-            spd: mutate(this.dna.spd, 100),
-            def: mutate(this.dna.def, 100),
-            agg: mutate01(this.dna.agg),
-            hydro: mutate01(this.dna.hydro),
-            diet: mutate01(this.dna.diet)
-        };
+        // spawn COUNT children per reproduction
+        const COUNT = 2;
+        for (let ci = 0; ci < COUNT; ci++) {
+            const newDna = {
+                str: mutate(this.dna.str, 100),
+                spd: mutate(this.dna.spd, 200), // SPEED CAP INCREASED TO 200
+                def: mutate(this.dna.def, 100),
+                agg: mutate01(this.dna.agg),
+                hydro: mutate01(this.dna.hydro),
+                diet: mutate01(this.dna.diet)
+            };
 
-        const offsetX = (Math.random() - 0.5) * 5;
-        const offsetZ = (Math.random() - 0.5) * 5;
-        // Pass THIS.ID as parentId
-        const child = new Entity(this.mesh.position.x + offsetX, this.mesh.position.z + offsetZ, newDna, this.generation + 1, this.id);
-        child.energy = 50;
-        state.entities.push(child);
-        addLog(`YENİ DOĞUM! Nesil ${child.generation}`, 'log-birth');
+            const offsetX = (Math.random() - 0.5) * 5;
+            const offsetZ = (Math.random() - 0.5) * 5;
+            // Pass THIS.ID as parentId
+            const child = new Entity(this.mesh.position.x + offsetX, this.mesh.position.z + offsetZ, newDna, this.generation + 1, this.id);
+            child.energy = 50;
+            // mark predator-lineage children so they won't fight among themselves for a period
+            child.isPredatorChild = (this.dna.diet > 0.6);
+            state.entities.push(child);
+            addLog(`YENİ DOĞUM! Nesil ${child.generation}`, 'log-birth');
+        }
     }
 
     eatPlant(plant) {
