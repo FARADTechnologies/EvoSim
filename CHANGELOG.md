@@ -11,3 +11,4 @@ Changes to the rewrite are recorded here. The history of the December 2025 proto
 - Project README, architecture overview, decision log and asset credit list.
 - Lamar Valley study area and a terrain builder that turns USGS 1 m lidar into a Unity heightmap.
 - Engine-independent simulation core: deterministic PCG32 randomness, struct-of-arrays animal store, spatial grid, height field, Kleiber-based metabolism, pluggable brains, headless runner and a CI workflow that tests it on every change.
+- Unity 6.3 LTS project with URP, Terrain Tools and the Unity CLI pipeline package; the core is referenced as a local package and runs in the LamarValley scene through `SimulationHost`, with `evosim_status` and `evosim_set_timescale` CLI commands.

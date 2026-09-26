@@ -1,0 +1,17 @@
+{
+    "name": "EvoSim.Unity",
+    "rootNamespace": "EvoSim.Unity",
+    "references": [
+        "EvoSim.Core",
+        "Unity.Pipeline.Attributes"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

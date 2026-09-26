@@ -14,7 +14,7 @@ Wolves were reintroduced to Yellowstone in 1995 at Crystal Creek, at the edge of
 - **Presentation** (`unity/`): Unity 6.3 LTS with the Universal Render Pipeline. Terrain, water and vegetation come from real data; animals are realistic rigged models driven by the core's state.
 - **Brains** sit behind an `IBrain` interface. The first one is needs-based (hunger, thirst, mating drive, safety) with gene-controlled parameters; evolved neural networks or a connectome-based brain can replace it later without touching the rest.
 
-See [docs/architecture.md](docs/architecture.md) and the [decision log](docs/decisions.md).
+See [docs/architecture.md](docs/architecture.md), the [decision log](docs/decisions.md) and the [development guide](docs/development.md) for how to open, run and test the project.
 
 ## Layout
 
