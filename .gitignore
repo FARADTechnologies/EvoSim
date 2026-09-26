@@ -42,3 +42,4 @@ TestResults/
 /tools/**/.cache/
 __pycache__/
 *.pyc
+core/artifacts/

@@ -1,0 +1,39 @@
+using System;
+
+namespace EvoSim.Core.Energy
+{
+    /// <summary>
+    /// Mammalian energy budget from published allometric relationships, so costs follow
+    /// body size instead of hand-tuned constants.
+    /// </summary>
+    public static class Bioenergetics
+    {
+        /// <summary>Energy density of body fat, joules per kilogram.</summary>
+        public const float FatJoulesPerKg = 39e6f;
+
+        const float Gravity = 9.81f;
+        const float MuscleEfficiency = 0.25f;
+
+        /// <summary>
+        /// Basal metabolic rate in watts: Kleiber's law, 70 kcal/day × M^0.75
+        /// (3.39 W × M^0.75 with M in kg).
+        /// </summary>
+        public static float BasalWatts(float massKg) => 3.39f * (float)Math.Pow(massKg, 0.75);
+
+        /// <summary>
+        /// Net cost of transport in J/(kg·m) for running mammals:
+        /// 10.7 × M^-0.316 (Taylor, Heglund &amp; Maloiy 1982).
+        /// </summary>
+        public static float CostOfTransport(float massKg) => 10.7f * (float)Math.Pow(massKg, -0.316);
+
+        /// <summary>Extra power for moving at <paramref name="speed"/> m/s on level ground.</summary>
+        public static float LocomotionWatts(float massKg, float speed) => CostOfTransport(massKg) * massKg * speed;
+
+        /// <summary>Extra power for climbing at <paramref name="verticalSpeed"/> m/s (zero when descending).</summary>
+        public static float ClimbWatts(float massKg, float verticalSpeed) =>
+            verticalSpeed > 0f ? massKg * Gravity * verticalSpeed / MuscleEfficiency : 0f;
+
+        /// <summary>Energy an animal can store as fat, assuming a fixed fat fraction of body mass.</summary>
+        public static float ReserveCapacityJoules(float massKg, float fatFraction) => massKg * fatFraction * FatJoulesPerKg;
+    }
+}

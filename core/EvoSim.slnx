@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="EvoSim.Core.Tests/EvoSim.Core.Tests.csproj" />
+  <Project Path="EvoSim.Core/EvoSim.Core.csproj" />
+  <Project Path="EvoSim.Headless/EvoSim.Headless.csproj" />
+</Solution>
