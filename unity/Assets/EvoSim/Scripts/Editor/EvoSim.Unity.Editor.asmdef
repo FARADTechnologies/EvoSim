@@ -4,7 +4,9 @@
     "references": [
         "EvoSim.Core",
         "EvoSim.Unity",
-        "Unity.Pipeline.Attributes"
+        "Unity.Pipeline.Attributes",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

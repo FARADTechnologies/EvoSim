@@ -30,17 +30,20 @@ namespace EvoSim.Unity.Editor
         static void BuildFromMenu() => Build(DefaultFolder);
 
         [CliCommand("evosim_build_terrain", "Build (or rebuild) the Unity terrain of a study area from its height.r16 and terrain.json, place it in the open scene and connect it to the SimulationHost.", Tags = new[] { "evosim" })]
-        static object BuildCommand([CliArg("folder", "Folder holding height.r16 and terrain.json.")] string folder = DefaultFolder)
+        static object BuildCommand([CliArg("folder", "Folder holding height.r16 and terrain.json.", Required = true)] string folder)
         {
-            var terrain = Build(folder);
-            var data = terrain.terrainData;
-            return new
+            return DeferredTask.Run("terrain", () =>
             {
-                terrain = terrain.name,
-                dataAsset = AssetDatabase.GetAssetPath(data),
-                resolution = data.heightmapResolution,
-                size = new[] { data.size.x, data.size.y, data.size.z },
-            };
+                var terrain = Build(folder);
+                var data = terrain.terrainData;
+                return new
+                {
+                    terrain = terrain.name,
+                    dataAsset = AssetDatabase.GetAssetPath(data),
+                    resolution = data.heightmapResolution,
+                    size = new[] { data.size.x, data.size.y, data.size.z },
+                };
+            });
         }
 
         public static Terrain Build(string folder)
