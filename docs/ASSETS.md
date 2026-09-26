@@ -6,6 +6,7 @@ Everything in this repository that was not made for EvoSim is listed here with i
 
 | Dataset | Provider | Licence | Used for |
 | --- | --- | --- | --- |
+| 3DEP 1 m DEM, `WY_YellowstoneNP_2020_D20` (tiles x55–56, y497–498) | U.S. Geological Survey | Public domain | Terrain heightmap and slope of the study area |
 
 ## Models, textures and skies
 
