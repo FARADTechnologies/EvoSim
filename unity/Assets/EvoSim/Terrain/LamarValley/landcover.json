@@ -1,0 +1,38 @@
+{
+  "source": "USDA NAIP via Microsoft Planetary Computer (public domain)",
+  "scenes": [
+    "wy_m_4411015_nw_12_060_20220719",
+    "wy_m_4411015_ne_12_060_20220719",
+    "wy_m_4411007_sw_12_060_20220719",
+    "wy_m_4411007_se_12_060_20220719",
+    "wy_m_4411014_ne_12_060_20220717",
+    "wy_m_4411006_se_12_060_20220717"
+  ],
+  "resolutionMeters": 1.0,
+  "classes": {
+    "0": "dry meadow",
+    "1": "green meadow",
+    "2": "forest floor",
+    "3": "rock",
+    "4": "gravel",
+    "5": "water",
+    "6": "tree canopy"
+  },
+  "splatLayers": [
+    "dry meadow",
+    "green meadow",
+    "forest floor",
+    "rock",
+    "gravel"
+  ],
+  "splatFormat": "splat_0.png RGBA = layers 0-3, splat_1.png R = layer 4; weights sum to 1",
+  "coveragePercent": {
+    "dry meadow": 44.4,
+    "green meadow": 27.2,
+    "forest floor": 11.9,
+    "rock": 1.1,
+    "gravel": 8.7,
+    "water": 0.4,
+    "tree canopy": 6.3
+  }
+}

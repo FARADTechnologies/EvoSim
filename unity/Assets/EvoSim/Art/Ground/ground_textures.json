@@ -1,0 +1,52 @@
+[
+  {
+    "layer": "dry meadow",
+    "asset": "withered_grass",
+    "name": "Withered Grass",
+    "authors": "Charlotte Baglioni (All)",
+    "url": "https://polyhaven.com/a/withered_grass",
+    "licence": "CC0",
+    "tileMeters": 4.0,
+    "resolution": "2k"
+  },
+  {
+    "layer": "green meadow",
+    "asset": "grass_ground",
+    "name": "Grass Ground",
+    "authors": "Charlotte Baglioni (All)",
+    "url": "https://polyhaven.com/a/grass_ground",
+    "licence": "CC0",
+    "tileMeters": 4.0,
+    "resolution": "2k"
+  },
+  {
+    "layer": "forest floor",
+    "asset": "forest_leaves_04",
+    "name": "Forest Leaves 04",
+    "authors": "Rob Tuytel (All)",
+    "url": "https://polyhaven.com/a/forest_leaves_04",
+    "licence": "CC0",
+    "tileMeters": 3.0,
+    "resolution": "2k"
+  },
+  {
+    "layer": "rock",
+    "asset": "rock_face_03",
+    "name": "Rock Face 03",
+    "authors": "Dario Barresi (Photography), Rico Cilliers (Processing)",
+    "url": "https://polyhaven.com/a/rock_face_03",
+    "licence": "CC0",
+    "tileMeters": 8.0,
+    "resolution": "2k"
+  },
+  {
+    "layer": "gravel",
+    "asset": "floor_pebbles_01",
+    "name": "Floor Pebbles 01",
+    "authors": "Rob Tuytel (All)",
+    "url": "https://polyhaven.com/a/floor_pebbles_01",
+    "licence": "CC0",
+    "tileMeters": 3.0,
+    "resolution": "2k"
+  }
+]
