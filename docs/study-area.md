@@ -54,3 +54,11 @@ The script asks The National Map which lidar tiles cover the bounds above, reads
 - `terrain.json`: bounds, scale and the height range needed to turn the 16-bit values back into metres
 - `slope.png`: slope in degrees (value / 255 × 90) for walkability
 - `docs/img/lamar-terrain.png`: the preview above
+
+Then, with the Unity project open, turn the heightmap into a Unity terrain from the menu **EvoSim ▸ Build Lamar Valley Terrain**, or from a terminal:
+
+```bash
+unity command evosim_build_terrain --folder Assets/EvoSim/Terrain/LamarValley
+```
+
+This writes `LamarValley.asset` (TerrainData, 5000 × 820 × 5000 m, stored through Git LFS), places or updates the terrain in the open scene at the origin and connects it to the `SimulationHost`, whose world then walks on the real relief. Heights in Unity are relative to the lowest point of the area (1 982 m); `terrain.json` keeps the absolute offset.
