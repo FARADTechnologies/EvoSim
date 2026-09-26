@@ -132,7 +132,7 @@ def main():
         "slopeFormat": "8-bit PNG, value / 255 * 90 = degrees",
         "source": "USGS 3DEP 1 m DEM, " + PROJECT + " (public domain)",
     }
-    (OUT / "terrain.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    (OUT / "terrain.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     DOCS_IMG.mkdir(parents=True, exist_ok=True)
     preview.resize((1024, 1024), Image.LANCZOS).save(DOCS_IMG / "lamar-terrain.png")
