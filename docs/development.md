@@ -53,6 +53,17 @@ unity command editor_stop
 
 `evosim_status` and `evosim_set_timescale` are defined in `Scripts/Runtime/EvoSimCommands.cs`. Prefer adding a small command like these over `unity command eval` for anything used repeatedly: `eval` compiles C# on the main thread and its first call after a domain reload can exceed the server's five-second limit.
 
+Editor work that can take longer than the pipeline server's five-second main-thread limit (terrain builds, sky import) runs through `DeferredTask`: the command returns at once with a task name, and `unity command evosim_task_status --name <task>` reports `queued`, `running`, `completed` (with the result) or `failed` (with the exception). Return plain numbers and arrays from commands, not `Vector3`, which the server's JSON serializer cannot handle.
+
+| Command | Does |
+| --- | --- |
+| `evosim_apply_project_defaults` | Direct3D 11 first on Windows, run in background |
+| `evosim_build_terrain --folder …` | Terrain from `height.r16` + `terrain.json` (deferred, task `terrain`) |
+| `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing (deferred, task `environment`) |
+| `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation |
+
+The project uses Direct3D 11 by default: Direct3D 12 hit an unrecoverable device error on the development laptop's RTX 3050. Launch with `--args "-force-d3d11 -automated"` if a machine still picks Direct3D 12.
+
 Keep the editor ticking while it is in the background with `unity command set_autotick --enable true --persist true`. Player Settings has *Run In Background* enabled so play mode keeps simulating when the window loses focus.
 
 ## Core library

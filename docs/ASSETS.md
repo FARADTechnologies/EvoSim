@@ -12,3 +12,4 @@ Everything in this repository that was not made for EvoSim is listed here with i
 
 | Asset | Author | Source | Licence | Used for | Changes made |
 | --- | --- | --- | --- | --- | --- |
+| Kloofendal 48d Partly Cloudy (Pure Sky), 4K HDR | Greg Zaal (original), Jarod Guest (sky edits) | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | Sky, ambient light and reflections | Imported as a cylindrical cubemap, BC6H |
