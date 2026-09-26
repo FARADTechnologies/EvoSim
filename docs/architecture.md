@@ -26,6 +26,7 @@ flowchart LR
 
 - **Fixed step.** The core advances in fixed ticks (20 per second of simulated time). Rendering runs at its own rate and interpolates between ticks, so frame rate never changes behaviour and the simulation can run at 1×, 5× or 20×.
 - **Determinism.** All randomness comes from a seeded generator owned by the world. The same seed and parameters give the same run, which the test suite checks with a state hash.
+- **Determinism scope.** Runs are bit-identical within one runtime, not across runtimes. Checked on 2026-09-27: the random stream, `Math.Pow` and `Math.Cos` agree bit for bit between .NET 10 and Unity's Mono, but Mono keeps some `float` intermediates at higher precision, so a few values differ in the last bit right after spawning and the runs drift apart from there. Headless .NET experiments and in-editor runs are therefore statistically equivalent, not replayable into each other. IL2CPP player builds have not been compared yet.
 - **Data layout.** Animals are stored as parallel arrays of plain structs (position, velocity, energy, needs, genome). Systems iterate those arrays; hot loops can later move to Unity Burst jobs through an adapter without changing the rules.
 - **Spatial queries.** A uniform grid answers "who is within my sense radius" without scanning every animal.
 - **Environment maps.** Height, slope, water and plant biomass are rasters sampled by the core. They are generated from the study-area data by the tools in `tools/`.

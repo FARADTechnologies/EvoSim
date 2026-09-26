@@ -1,0 +1,19 @@
+{
+    "name": "EvoSim.Unity.Editor",
+    "rootNamespace": "EvoSim.Unity.Editor",
+    "references": [
+        "EvoSim.Core",
+        "EvoSim.Unity"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

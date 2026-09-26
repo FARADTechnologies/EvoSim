@@ -43,3 +43,5 @@ TestResults/
 __pycache__/
 *.pyc
 core/artifacts/
+/unity/Assets/Temp/
+/unity/Assets/Temp.meta

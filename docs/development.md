@@ -1,0 +1,75 @@
+# Development guide
+
+## Requirements
+
+| Tool | Version | Used for |
+| --- | --- | --- |
+| Unity | 6000.3.25f1 (Unity 6.3 LTS) | The simulator itself (`unity/`) |
+| .NET SDK | 10.0 | Core tests and the headless runner (`core/`) |
+| Python | 3.11+ with `rasterio`, `numpy`, `pillow` | Rebuilding terrain data (`tools/`) |
+| Git LFS | 3.x | Models, textures and rasters |
+| Unity CLI | 1.0 beta | Driving the editor from a terminal (optional) |
+
+After cloning, run `git lfs pull` so binary assets are real files rather than pointers.
+
+## Opening the project
+
+Open `unity/` with Unity 6000.3.25f1 through Unity Hub, or from a terminal:
+
+```bash
+unity open unity --args "-automated"
+```
+
+`-automated` makes the editor take the default answer on modal dialogs (for example the URP material upgrade prompt) instead of waiting for a click, which matters when the editor is driven from scripts.
+
+The main scene is `Assets/EvoSim/Scenes/LamarValley.unity`. Its `Simulation` object carries `SimulationHost`, which owns the `EvoSim.Core` world and advances it in fixed ticks; its inspector exposes the seed, starting populations and time scale.
+
+## Project layout inside Unity
+
+```
+Assets/EvoSim/
+  Scenes/            LamarValley.unity
+  Scripts/Runtime/   EvoSim.Unity assembly: SimulationHost, CLI commands, views
+  Scripts/Editor/    EvoSim.Unity.Editor assembly: import and authoring tools
+  Terrain/           heightmaps and terrain data per study area
+  Art/               third-party models, textures and skies (credited in docs/ASSETS.md)
+  Materials/, Prefabs/
+```
+
+The simulation core is not copied into `Assets/`. `Packages/manifest.json` references it as a local package (`"com.evosim.core": "file:../../core/EvoSim.Core"`), so Unity compiles the same sources that the .NET tests run.
+
+## Driving the editor from a terminal
+
+With the editor open, the [Unity CLI](https://unity.com/blog/meet-the-unity-cli) talks to it through the `com.unity.pipeline` package:
+
+```bash
+unity status                                  # is an editor connected?
+unity command editor_play                     # enter play mode
+unity command evosim_status                   # tick, simulated time, populations, fps
+unity command evosim_set_timescale --scale 60 # one simulated minute per real second
+unity command capture_game_view --save_path Temp/captures/game.png
+unity command editor_stop
+```
+
+`evosim_status` and `evosim_set_timescale` are defined in `Scripts/Runtime/EvoSimCommands.cs`. Prefer adding a small command like these over `unity command eval` for anything used repeatedly: `eval` compiles C# on the main thread and its first call after a domain reload can exceed the server's five-second limit.
+
+Keep the editor ticking while it is in the background with `unity command set_autotick --enable true --persist true`. Player Settings has *Run In Background* enabled so play mode keeps simulating when the window loses focus.
+
+## Core library
+
+```bash
+dotnet test core/EvoSim.slnx -c Release
+dotnet run -c Release --project core/EvoSim.Headless -- --seed 42 --hours 2 --terrain unity/Assets/EvoSim/Terrain/LamarValley
+```
+
+Build output goes to `core/artifacts/`. Keep the core within .NET Standard 2.1 and C# 9, because Unity compiles it too. Runs are deterministic within one runtime; see [architecture.md](architecture.md#simulation-core) for why Unity and .NET runs are statistically equivalent rather than bit-identical.
+
+## Terrain data
+
+See [study-area.md](study-area.md#rebuilding-the-terrain).
+
+## Workflow
+
+- Work happens on a branch per issue (`feat/…`, `fix/…`, `chore/…`, `docs/…`) and lands through a pull request that references the issue it closes.
+- Commit messages explain why a change was needed, in plain prose.
+- Every third-party asset is added to [ASSETS.md](ASSETS.md) in the same pull request that imports it.
