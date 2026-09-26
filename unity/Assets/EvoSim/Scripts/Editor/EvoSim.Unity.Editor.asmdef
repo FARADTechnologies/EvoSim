@@ -3,7 +3,8 @@
     "rootNamespace": "EvoSim.Unity.Editor",
     "references": [
         "EvoSim.Core",
-        "EvoSim.Unity"
+        "EvoSim.Unity",
+        "Unity.Pipeline.Attributes"
     ],
     "includePlatforms": [
         "Editor"
