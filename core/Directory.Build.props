@@ -1,0 +1,11 @@
+<Project>
+  <!-- Build output goes to core/artifacts so no bin/obj folders appear next to the
+       sources: Unity imports the EvoSim.Core folder as a package and would try to
+       compile generated files found there. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,7 @@
+{
+  "name": "com.evosim.core",
+  "version": "0.1.0",
+  "displayName": "EvoSim Core",
+  "description": "Engine-independent simulation core of EvoSim: world state, systems and brains.",
+  "unity": "6000.3"
+}

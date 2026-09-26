@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Unity 6 compiles this folder directly (see package.json and the .asmdef),
+       so the code is kept to what Unity's compiler accepts: .NET Standard 2.1
+       APIs and C# 9. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>EvoSim.Core</RootNamespace>
+  </PropertyGroup>
+
+</Project>
