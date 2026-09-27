@@ -13,6 +13,7 @@ Usage:  python tools/vegetation/build_trees.py [--blender PATH] [--skip-blender]
 Requires: numpy, pillow, scipy, OpenEXR; Blender 4.2 or newer
 """
 import argparse
+import http.client
 import json
 import subprocess
 import urllib.request
@@ -56,20 +57,40 @@ def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=300).read()
 
 
+def download(url, path, attempts=8):
+    """Stream a file to disk, resuming with an HTTP range request when the connection
+    drops; the larger Poly Haven trees are several hundred megabytes."""
+    part = path.with_name(path.name + ".part")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(attempts):
+        done = part.stat().st_size if part.exists() else 0
+        headers = dict(HEADERS, Range=f"bytes={done}-") if done else HEADERS
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
+                if done and response.status != 206:  # server ignored the range: start over
+                    done = 0
+                with part.open("ab" if done else "wb") as out:
+                    while chunk := response.read(1 << 20):
+                        out.write(chunk)
+            part.replace(path)
+            return
+        except (OSError, http.client.HTTPException) as error:
+            print(f"  download interrupted ({error}); retrying", flush=True)
+    raise SystemExit(f"could not download {url}")
+
+
 def fetch(asset):
     """The 1k .blend with its textures, laid out the way the .blend references them."""
     dest = RAW / "models"
     blend = dest / f"{asset}_1k.blend"
     files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))["blend"]["1k"]["blend"]
     if not blend.exists():
-        print("downloading", files["url"])
-        dest.mkdir(parents=True, exist_ok=True)
-        blend.write_bytes(get(files["url"]))
+        print("downloading", files["url"], flush=True)
+        download(files["url"], blend)
     for rel, entry in files.get("include", {}).items():
         path = dest / rel
         if not path.exists():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(get(entry["url"]))
+            download(entry["url"], path)
     info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
     return blend, info
 
