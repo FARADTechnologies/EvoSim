@@ -16,6 +16,7 @@ namespace EvoSim.Unity.Editor
     public static class GroundBuilder
     {
         const string GroundFolder = "Assets/EvoSim/Art/Ground";
+        const float GroundSmoothnessScale = 0.25f;
 
         [Serializable]
         class Record
@@ -104,6 +105,11 @@ namespace EvoSim.Unity.Editor
             layer.maskMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/mask.png");
             layer.tileSize = new Vector2(r.tileMeters, r.tileMeters);
             layer.normalScale = 1f;
+            // Keep the photographed smoothness pattern but scale it down: seen at a grazing
+            // angle, as most of the valley floor is, even moderate smoothness reflected the
+            // bright sky and washed the meadows out to a pale sand colour.
+            layer.maskMapRemapMin = Vector4.zero;
+            layer.maskMapRemapMax = new Vector4(1f, 1f, 1f, GroundSmoothnessScale);
             var t = r.tint != null && r.tint.Length == 3 ? r.tint : new[] { 1f, 1f, 1f };
             layer.diffuseRemapMin = Vector4.zero;
             layer.diffuseRemapMax = new Vector4(t[0], t[1], t[2], 1f);

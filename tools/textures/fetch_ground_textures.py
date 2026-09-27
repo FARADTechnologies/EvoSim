@@ -25,11 +25,14 @@ HEADERS = {"User-Agent": "EvoSim/0.1 (github.com/FARADTechnologies/EvoSim)"}
 
 # Terrain layer order must match tools/imagery/build_landcover.py (splat channels).
 # (layer, Poly Haven id, tile size in metres, albedo tint). The tint brings each texture
-# to the brightness the NAIP imagery shows from above; the pine-needle litter in
-# particular reads orange from a distance without it.
+# towards the brightness and hue the NAIP imagery shows from above: the meadow textures
+# are more orange than Lamar's grassland (green/red 0.85 against 1.05 on dry meadow), so
+# their hue is moved towards the imagery's, and dry meadow is darkened because it read as
+# pale sand under the valley's sun and haze; the pine-needle litter reads orange from a
+# distance without darkening.
 LAYERS = [
-    ("dry meadow", "withered_grass", 4.0, [0.82, 0.80, 0.74]),
-    ("green meadow", "grass_ground", 4.0, [0.85, 0.88, 0.80]),
+    ("dry meadow", "withered_grass", 4.0, [0.62, 0.72, 0.62]),
+    ("green meadow", "grass_ground", 4.0, [0.78, 0.94, 1.0]),
     ("forest floor", "forest_leaves_04", 3.0, [0.45, 0.47, 0.38]),
     ("rock", "rock_face_03", 8.0, [0.85, 0.85, 0.85]),
     ("gravel", "floor_pebbles_01", 3.0, [0.95, 0.95, 0.95]),
