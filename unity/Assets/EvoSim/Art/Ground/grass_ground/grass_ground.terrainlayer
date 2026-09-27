@@ -6,7 +6,7 @@ TerrainLayer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Grass Ground
+  m_Name: grass_ground
   m_DiffuseTexture: {fileID: 2800000, guid: dde71822c6be58f4a9eee49fa7133bb6, type: 3}
   m_NormalMapTexture: {fileID: 2800000, guid: ad8d9ec06532b294d9273e0733a32968, type: 3}
   m_MaskMapTexture: {fileID: 2800000, guid: c52e84a12133b8540839cb89664ffa9c, type: 3}

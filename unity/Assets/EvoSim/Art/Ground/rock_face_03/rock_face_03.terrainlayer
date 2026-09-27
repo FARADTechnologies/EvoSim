@@ -6,7 +6,7 @@ TerrainLayer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Rock Face 03
+  m_Name: rock_face_03
   m_DiffuseTexture: {fileID: 2800000, guid: 4b69b324bbbb0354689d5b4dcdce2f68, type: 3}
   m_NormalMapTexture: {fileID: 2800000, guid: 10d7bc8f8a7575245abc5108bc8983cc, type: 3}
   m_MaskMapTexture: {fileID: 2800000, guid: 263ff962469b37c4b8b1e047ddcedb1b, type: 3}

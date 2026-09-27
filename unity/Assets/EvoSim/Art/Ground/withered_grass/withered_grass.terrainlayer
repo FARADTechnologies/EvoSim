@@ -6,7 +6,7 @@ TerrainLayer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Withered Grass
+  m_Name: withered_grass
   m_DiffuseTexture: {fileID: 2800000, guid: bea975247a135674b8335c9ac46a910a, type: 3}
   m_NormalMapTexture: {fileID: 2800000, guid: d7f520e549541b04686af5c985e1a92b, type: 3}
   m_MaskMapTexture: {fileID: 2800000, guid: be29546d6e98ccb4682f310d88e42ca3, type: 3}

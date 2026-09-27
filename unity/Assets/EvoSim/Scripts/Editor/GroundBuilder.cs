@@ -97,7 +97,8 @@ namespace EvoSim.Unity.Editor
                 layer = new TerrainLayer();
                 AssetDatabase.CreateAsset(layer, path);
             }
-            layer.name = r.name;
+            // The object name must match the file name, or Unity warns on every import.
+            layer.name = r.asset;
             layer.diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/albedo.jpg");
             layer.normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/normal.jpg");
             layer.maskMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/mask.png");
