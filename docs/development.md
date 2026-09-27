@@ -67,6 +67,8 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 
 The project uses Direct3D 11 by default: Direct3D 12 hit an unrecoverable device error on the development laptop's RTX 3050. Launch with `--args "-force-d3d11 -automated"` if a machine still picks Direct3D 12.
 
+`tools/unity/uc.sh` wraps these calls for Git Bash: `source tools/unity/uc.sh`, then `uc <command> [args]` retries while the editor is busy compiling or reloading and prints only the result, `utask <name>` waits for a deferred task, and `urefresh` imports files written outside the editor (new scripts, rebuilt rasters) and waits for the recompile.
+
 Keep the editor ticking while it is in the background with `unity command set_autotick --enable true --persist true`. Player Settings has *Run In Background* enabled so play mode keeps simulating when the window loses focus.
 
 ## Core library
