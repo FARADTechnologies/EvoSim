@@ -1,0 +1,119 @@
+{
+  "resolution": 1024,
+  "materials": [
+    {
+      "name": "grass_green",
+      "folder": "Grass01",
+      "textures": "grass_green",
+      "cutout": true,
+      "tint": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smoothness": 0.0
+    },
+    {
+      "name": "grass_dry",
+      "folder": "Grass01",
+      "textures": "grass_dry",
+      "cutout": true,
+      "tint": [
+        0.75,
+        0.75,
+        0.72
+      ],
+      "smoothness": 0.0
+    },
+    {
+      "name": "sagebrush",
+      "folder": "Sagebrush",
+      "textures": "sagebrush",
+      "cutout": true,
+      "tint": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "smoothness": 0.1
+    }
+  ],
+  "layers": [
+    {
+      "name": "grass_green_tall",
+      "mesh": "Grass01/grass_tall_a",
+      "material": "grass_green",
+      "coverage": "details/grass_green_tall.png",
+      "minHeight": 1.3,
+      "maxHeight": 2.0,
+      "minWidth": 2.5,
+      "maxWidth": 4.0,
+      "density": 0.6,
+      "castShadows": false
+    },
+    {
+      "name": "grass_green_mid",
+      "mesh": "Grass01/grass_mid_b",
+      "material": "grass_green",
+      "coverage": "details/grass_green_mid.png",
+      "minHeight": 1.8,
+      "maxHeight": 2.8,
+      "minWidth": 2.5,
+      "maxWidth": 4.0,
+      "density": 0.5,
+      "castShadows": false
+    },
+    {
+      "name": "grass_dry_tall",
+      "mesh": "Grass01/grass_tall_b",
+      "material": "grass_dry",
+      "coverage": "details/grass_dry_tall.png",
+      "minHeight": 1.3,
+      "maxHeight": 2.0,
+      "minWidth": 2.5,
+      "maxWidth": 4.0,
+      "density": 0.55,
+      "castShadows": false
+    },
+    {
+      "name": "grass_dry_mid",
+      "mesh": "Grass01/grass_mid_b",
+      "material": "grass_dry",
+      "coverage": "details/grass_dry_mid.png",
+      "minHeight": 1.8,
+      "maxHeight": 2.8,
+      "minWidth": 2.5,
+      "maxWidth": 4.0,
+      "density": 0.45,
+      "castShadows": false
+    },
+    {
+      "name": "sagebrush",
+      "mesh": "Sagebrush/sage_d",
+      "material": "sagebrush",
+      "coverage": "details/sagebrush.png",
+      "minHeight": 1.6,
+      "maxHeight": 2.6,
+      "minWidth": 1.6,
+      "maxWidth": 2.6,
+      "density": 0.5,
+      "castShadows": true
+    }
+  ],
+  "credits": [
+    {
+      "asset": "grass_medium_01",
+      "title": "Grass Medium 01",
+      "authors": "Rob Tuytel (Photography), Rico Cilliers (Modeling)",
+      "url": "https://polyhaven.com/a/grass_medium_01",
+      "licence": "CC0"
+    },
+    {
+      "asset": "wild_rooibos_bush",
+      "title": "Wild Rooibos Bush",
+      "authors": "James Ray Cock (modeling), Jenelle van Heerden (photography)",
+      "url": "https://polyhaven.com/a/wild_rooibos_bush",
+      "licence": "CC0"
+    }
+  ]
+}

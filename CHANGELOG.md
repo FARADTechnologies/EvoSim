@@ -5,6 +5,7 @@ Changes to the rewrite are recorded here. The history of the December 2025 proto
 ## [Unreleased]
 
 ### Changed
+- Meadow ground textures take a hue closer to the aerial imagery, and the ground's smoothness is scaled down so the valley floor no longer reflects the sky as pale sand.
 - The browser prototype moved to `legacy/web-prototype` to make room for the Unity rewrite.
 
 ### Added
@@ -16,6 +17,7 @@ Changes to the rewrite are recorded here. The history of the December 2025 proto
 - Sky, sun, ambient light, distance haze, SSAO and post-processing from a CC0 Poly Haven HDRI; the sun is aimed at the brightest point of the rendered sky.
 - Ground cover from July 2022 NAIP imagery (dry and green meadow, forest floor, rock, gravel) painted with five CC0 Poly Haven texture sets.
 - 21,245 Douglas firs placed on the crowns visible in NAIP imagery, using Poly Haven's CC0 fir in three variants with two mesh LODs and a billboard built in Blender; drawn through the GPU Resident Drawer.
+- Bunchgrass and sagebrush as terrain detail layers placed from the ground classes, from CC0 Poly Haven plants.
 - A forage map from NAIP vegetation index (10 m cells, about 4,300 t of grass and forbs) that elk graze and that grows back; grazing turns eaten forage into energy reserves.
 - `evosim_capture` renders any viewpoint for checks and documentation; `evosim_status` reports CPU and GPU frame times.
 - `tools/unity/uc.sh` wraps the Unity CLI for Git Bash.

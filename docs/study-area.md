@@ -91,6 +91,16 @@ Needle-card normals point away from the trunk and slightly up, the usual treatme
 
 ![Fir stands in Unity](img/lamar-unity-trees.jpg)
 
+## Grass and shrubs
+
+![Bunchgrass and sagebrush on dry meadow](img/lamar-unity-steppe.jpg)
+
+Near the camera the ground carries grass clumps and sagebrush as Unity terrain detail layers (`tools/vegetation/build_details.py`). The grass is Poly Haven's CC0 *Grass Medium 01*, three of its lighter clumps (120-330 triangles) in the green texture on green meadow and the dry texture on dry meadow and thinly under open forest, scaled to the 0.3-0.6 m of Lamar's bunchgrasses. Big sagebrush stands in for itself through Poly Haven's CC0 *Wild Rooibos Bush*, a small twiggy shrub whose brown texture is recoloured to sagebrush's silver-green, on dry meadow below 25° of slope. The coverage of each layer comes from the 1 m ground classes, averaged to the terrain's 4.9 m detail cells.
+
+Unity's coverage mode turns out to scale the instance count with the square of the density setting; the densities give about one grass clump per square metre within 80 m of the camera, which keeps the laptop at 60-100 FPS with grass in view. Grass normals point up and its smoothness is zero, so distant clumps seen at a grazing angle do not reflect the sky.
+
+The meadow ground textures were also moved towards the imagery's hue (they were more orange than Lamar's grassland), and the ground layers' smoothness is scaled to a quarter, since the valley floor, seen at a grazing angle, reflected the bright sky and looked like pale sand.
+
 ## Forage
 
 ![Forage capacity, pale (little) to dark green (most)](img/lamar-forage.png)

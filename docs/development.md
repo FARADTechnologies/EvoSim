@@ -64,7 +64,7 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 | `evosim_build_terrain --folder …` | Terrain from `height.r16` + `terrain.json` (deferred, task `terrain`) |
 | `evosim_build_ground --folder …` | Terrain layers from `Art/Ground` and NAIP splat maps (deferred, task `ground`) |
 | `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing; bakes the sky's ambient light into the scene's lighting data (deferred, task `environment`) |
-| `evosim_build_vegetation --folder …` | Tree materials and LOD prefabs from `Art/Vegetation`, planted from `trees.json` by the scene's `TreeField` (deferred, task `vegetation`) |
+| `evosim_build_vegetation --folder …` | Tree materials and LOD prefabs from `Art/Vegetation`, planted from `trees.json` by the scene's `TreeField`; grass and sagebrush detail layers from `details.json`; the forage map for the `SimulationHost` (deferred, task `vegetation`) |
 | `evosim_capture --x … --z … --distance … --pitch … --yaw … --fov … --width … --height … --path …` | Render the scene from any viewpoint around a terrain point without moving the main camera |
 | `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation; the status includes CPU main/render-thread and GPU frame times |
 

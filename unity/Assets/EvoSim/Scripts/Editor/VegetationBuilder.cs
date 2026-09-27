@@ -33,8 +33,34 @@ namespace EvoSim.Unity.Editor
         class MaterialSpec
         {
             public string name;
+            public string folder;
             public string textures;
             public bool cutout;
+            public float[] tint;
+            public float smoothness = 1f;
+        }
+
+        [Serializable]
+        class DetailLayer
+        {
+            public string name;
+            public string mesh;
+            public string material;
+            public string coverage;
+            public float minHeight;
+            public float maxHeight;
+            public float minWidth;
+            public float maxWidth;
+            public float density;
+            public bool castShadows;
+        }
+
+        [Serializable]
+        class DetailManifest
+        {
+            public int resolution;
+            public MaterialSpec[] materials;
+            public DetailLayer[] layers;
         }
 
         [Serializable]
@@ -52,7 +78,7 @@ namespace EvoSim.Unity.Editor
             public Tree[] items;
         }
 
-        [CliCommand("evosim_build_vegetation", "Create tree materials and LOD prefabs from Art/Vegetation and plant the trees listed in <folder>/trees.json through the scene's TreeField (deferred task 'vegetation').", Tags = new[] { "evosim" })]
+        [CliCommand("evosim_build_vegetation", "Create tree and ground-plant materials and prefabs from Art/Vegetation, plant the trees listed in <folder>/trees.json through the scene's TreeField, paint grass and shrub detail layers from <folder>/details and hand the forage map to the SimulationHost (deferred task 'vegetation').", Tags = new[] { "evosim" })]
         static object BuildCommand([CliArg("folder", "Terrain folder holding trees.json.", Required = true)] string folder)
         {
             return DeferredTask.Run("vegetation", () => Build(folder));
@@ -88,6 +114,8 @@ namespace EvoSim.Unity.Editor
             if (placement == null) throw new FileNotFoundException("Tree placement not imported", placementPath);
             field.Configure(placement, terrain, prefabs.ToArray());
 
+            var details = BuildDetails(terrain, folder);
+
             // The simulation grazes the forage map written next to the tree placement.
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             var forageData = AssetDatabase.LoadAssetAtPath<TextAsset>($"{folder}/forage.bytes");
@@ -107,8 +135,100 @@ namespace EvoSim.Unity.Editor
             {
                 prefabs = prefabs.Select(p => p.name).ToArray(),
                 trees = field.Count,
+                detailLayers = details,
                 forage = host != null && forageData != null ? AssetDatabase.GetAssetPath(forageData) : "none",
             };
+        }
+
+        /// <summary>
+        /// Grass and shrubs as terrain detail layers: instanced meshes Unity scatters near
+        /// the camera, with coverage maps derived from the ground classes by
+        /// tools/vegetation/build_details.py.
+        /// </summary>
+        static string[] BuildDetails(Terrain terrain, string folder)
+        {
+            string manifestPath = $"{VegetationFolder}/details.json";
+            if (!File.Exists(manifestPath)) return Array.Empty<string>();
+            var manifest = JsonUtility.FromJson<DetailManifest>(File.ReadAllText(manifestPath));
+            var materials = manifest.materials.ToDictionary(m => m.name, m => CreateMaterial($"{VegetationFolder}/{m.folder}", m));
+
+            EnsureFolder($"{PrefabFolder}/Details");
+            var prototypes = new List<DetailPrototype>();
+            foreach (var layer in manifest.layers)
+            {
+                var prefab = CreateDetailPrefab($"{VegetationFolder}/{layer.mesh}.fbx", materials[layer.material], layer.name, layer.castShadows);
+                var prototype = new DetailPrototype
+                {
+                    prototype = prefab,
+                    usePrototypeMesh = true,
+                    useInstancing = true,
+                    renderMode = DetailRenderMode.VertexLit,
+                    minWidth = layer.minWidth,
+                    maxWidth = layer.maxWidth,
+                    minHeight = layer.minHeight,
+                    maxHeight = layer.maxHeight,
+                    noiseSpread = 0.2f,
+                    density = layer.density,
+                    alignToGround = 0.6f,
+                    positionJitter = 1f,
+                };
+                if (!prototype.Validate(out string error)) throw new InvalidOperationException($"{layer.name}: {error}");
+                prototypes.Add(prototype);
+            }
+
+            var data = terrain.terrainData;
+            data.SetDetailScatterMode(DetailScatterMode.CoverageMode);
+            // Smaller patches (78 m) let Unity cull grass closer to the detail distance.
+            data.SetDetailResolution(manifest.resolution, 16);
+            data.detailPrototypes = prototypes.ToArray();
+            for (int i = 0; i < manifest.layers.Length; i++)
+            {
+                var tex = new Texture2D(2, 2, TextureFormat.R8, false, true);
+                tex.LoadImage(File.ReadAllBytes($"{folder}/{manifest.layers[i].coverage}"));
+                if (tex.width != manifest.resolution) throw new InvalidOperationException($"{manifest.layers[i].coverage} is {tex.width} px, expected {manifest.resolution}.");
+                var px = tex.GetPixels32();
+                int n = manifest.resolution;
+                var map = new int[n, n];
+                // LoadImage puts the PNG's bottom (south) row first, matching Unity's detail rows.
+                for (int row = 0; row < n; row++)
+                for (int col = 0; col < n; col++)
+                    map[row, col] = px[row * n + col].r;
+                data.SetDetailLayer(0, 0, i, map);
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+            // Details are close-range dressing; farther out the terrain texture carries the ground.
+            terrain.detailObjectDistance = 80f;
+            terrain.detailObjectDensity = 1f;
+            return manifest.layers.Select(l => l.name).ToArray();
+        }
+
+        static GameObject CreateDetailPrefab(string fbx, Material material, string name, bool castShadows)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(fbx);
+            if (importer == null) throw new FileNotFoundException("Model not imported yet", fbx);
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.importNormals = ModelImporterNormals.Import;
+            importer.importTangents = ModelImporterTangents.CalculateMikk;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.SaveAndReimport();
+
+            var mesh = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Mesh>().First();
+            var go = new GameObject(name);
+            try
+            {
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                return PrefabUtility.SaveAsPrefabAsset(go, $"{PrefabFolder}/Details/{name}.prefab");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
         }
 
         static Material CreateMaterial(string dir, MaterialSpec spec)
@@ -138,12 +258,13 @@ namespace EvoSim.Unity.Editor
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedo));
-            mat.SetColor("_BaseColor", Color.white);
+            var tint = spec.tint != null && spec.tint.Length == 3 ? new Color(spec.tint[0], spec.tint[1], spec.tint[2]) : Color.white;
+            mat.SetColor("_BaseColor", tint);
             SetMap(mat, "_BumpMap", "_NORMALMAP", normal);
             SetMap(mat, "_MetallicGlossMap", "_METALLICSPECGLOSSMAP", mask);
             SetMap(mat, "_OcclusionMap", "_OCCLUSIONMAP", mask);
             mat.SetFloat("_Metallic", 0f);
-            mat.SetFloat("_Smoothness", mask != null ? 1f : 0.1f);
+            mat.SetFloat("_Smoothness", mask != null ? spec.smoothness : 0.1f);
             mat.SetFloat("_SmoothnessTextureChannel", 0f);
 
             mat.SetFloat("_AlphaClip", spec.cutout ? 1f : 0f);

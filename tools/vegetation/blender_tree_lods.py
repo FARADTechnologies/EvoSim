@@ -23,9 +23,9 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
-JOB = json.loads(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8").read())
+JOB = None  # set by main(); the helpers below are also imported by blender_detail_meshes.py
 
 
 def material_kind(name):
@@ -190,13 +190,14 @@ def build_lod(src, name, settings, seed):
     return ob
 
 
-def foliage_normals(ob, up=0.5):
-    """Point needle-card normals away from the trunk and a little up.
+def foliage_normals(ob, up=0.5, kind="twig"):
+    """Point foliage normals away from the plant's vertical axis and a little up.
 
     Cards are drawn from both sides, and URP Lit does not flip the normal of a back face,
     so with the modelled normals half the needles light as if facing away from the sun.
     Normals radiating from the crown light the whole tree like one volume instead, the
-    usual treatment for game foliage; bark keeps its own normals.
+    usual treatment for game foliage. Only faces of material kind `kind` change (bark
+    keeps its own normals); None changes every face.
     """
     me = ob.data
     kinds = [material_kind(m.name) for m in me.materials]
@@ -214,7 +215,7 @@ def foliage_normals(ob, up=0.5):
         loop_face[poly.loop_start:poly.loop_start + poly.loop_total] = poly.index
     face_mat = np.empty(len(me.polygons), np.int32)
     me.polygons.foreach_get("material_index", face_mat)
-    twig = np.array([kinds[m] == "twig" for m in face_mat[loop_face]])
+    twig = np.array([kind is None or kinds[m] == kind for m in face_mat[loop_face]])
 
     p = co[loop_vert[twig]]
     radial = p.copy()
@@ -402,4 +403,6 @@ def main():
         print("TREE", name, report["triangles"])
 
 
-main()
+if __name__ == "__main__":
+    JOB = json.loads(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8").read())
+    main()
