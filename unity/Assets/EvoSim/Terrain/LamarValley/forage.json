@@ -1,0 +1,9 @@
+{
+  "source": "USDA NAIP July 2022 NDVI and ground classes (tools/vegetation/build_forage.py)",
+  "resolution": 500,
+  "sizeMeters": 5000.0,
+  "gramsPerUnit": 0.1,
+  "format": "uint16 little-endian, north row first; grams of dry matter per square metre = value * gramsPerUnit",
+  "meanGramsPerSquareMetre": 170.9,
+  "totalTonnes": 4271.7
+}

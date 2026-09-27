@@ -169,6 +169,8 @@ MonoBehaviour:
   timeScale: 1
   maxTicksPerFrame: 400
   terrain: {fileID: 397637611}
+  forageData: {fileID: 4900000, guid: 5d20370c258b04f4f8a5d94dd3a5613f, type: 3}
+  forageInfo: {fileID: 4900000, guid: c4e0d8dac6efb0a4298ab106d46657ff, type: 3}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0

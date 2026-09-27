@@ -90,3 +90,11 @@ The model is Poly Haven's CC0 *Fir Tree 01* in three variants (19, 14 and 14.5 m
 Needle-card normals point away from the trunk and slightly up, the usual treatment for game foliage: cards are seen from both sides and URP does not flip back-face normals, so the modelled normals left half the needles lit as if facing away from the sun. The billboards use the same rounded-crown normals, computed per row from the crown's width, and their albedo is darkened to match the self-shadowing of the mesh LODs. `unity command evosim_build_vegetation --folder Assets/EvoSim/Terrain/LamarValley` creates the materials and prefabs and plants the trees.
 
 ![Fir stands in Unity](img/lamar-unity-trees.jpg)
+
+## Forage
+
+![Forage capacity, pale (little) to dark green (most)](img/lamar-forage.png)
+
+Elk graze a forage map rather than an unlimited lawn. `tools/vegetation/build_forage.py` turns the July 2022 NAIP vegetation index into grams of grass and forb dry matter per square metre for every 10 m cell: NDVI from -0.05 to 0.45 maps linearly to 30-450 g/m², then each ground class scales it (full on meadow, half on open forest floor, 30 % under crowns, sparse on rock and gravel, none in water). NAIP is not radiometrically calibrated, so the NDVI end points come from this scene: dry meadow has a median NDVI of 0.07 and ends up near 130 g/m², green meadow 0.30 and near 320 g/m², within the 16-589 g/m² annual production measured across northern range grasslands ([Frank et al. 2016](https://doi.org/10.1002/ecs2.1603)). The study area holds about 4,300 t, a mean of 171 g/m².
+
+In the simulation (`ForageField` in the core) grazing elk remove forage from the cell they stand in, at 2.5 % of body mass in dry matter a day spread over ten hours of feeding, and store about 6 kJ per gram eaten (8 MJ/kg metabolizable energy at 75 % efficiency). Grazed cells keep 2 % as stubble and grow back logistically at 5 % a day towards their capacity. These rates are first estimates for the growing season; seasons and snow will change them.

@@ -12,8 +12,9 @@ namespace EvoSim.Unity.Editor
 {
     /// <summary>
     /// Turns the tree models prepared by tools/vegetation/build_trees.py into URP materials
-    /// and LOD-grouped prefabs, and sets up the scene's TreeField to plant the trees listed
-    /// in the terrain folder's trees.json (written by tools/vegetation/place_trees.py).
+    /// and LOD-grouped prefabs, sets up the scene's TreeField to plant the trees listed in
+    /// the terrain folder's trees.json (tools/vegetation/place_trees.py), and gives the
+    /// SimulationHost the folder's forage map (tools/vegetation/build_forage.py).
     /// </summary>
     public static class VegetationBuilder
     {
@@ -87,6 +88,16 @@ namespace EvoSim.Unity.Editor
             if (placement == null) throw new FileNotFoundException("Tree placement not imported", placementPath);
             field.Configure(placement, terrain, prefabs.ToArray());
 
+            // The simulation grazes the forage map written next to the tree placement.
+            var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
+            var forageData = AssetDatabase.LoadAssetAtPath<TextAsset>($"{folder}/forage.bytes");
+            var forageInfo = AssetDatabase.LoadAssetAtPath<TextAsset>($"{folder}/forage.json");
+            if (host != null && forageData != null && forageInfo != null)
+            {
+                host.SetForage(forageData, forageInfo);
+                EditorUtility.SetDirty(host);
+            }
+
             EditorUtility.SetDirty(field);
             EditorUtility.SetDirty(terrain.terrainData);
             EditorSceneManager.MarkSceneDirty(terrain.gameObject.scene);
@@ -96,6 +107,7 @@ namespace EvoSim.Unity.Editor
             {
                 prefabs = prefabs.Select(p => p.name).ToArray(),
                 trees = field.Count,
+                forage = host != null && forageData != null ? AssetDatabase.GetAssetPath(forageData) : "none",
             };
         }
 

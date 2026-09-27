@@ -10,7 +10,7 @@ namespace EvoSim.Unity
     /// </summary>
     public static class EvoSimCommands
     {
-        [CliCommand("evosim_status", "Report the running EvoSim simulation: tick, simulated time, populations, time scale, frame rate and CPU/GPU frame times.", Tags = new[] { "evosim" })]
+        [CliCommand("evosim_status", "Report the running EvoSim simulation: tick, simulated time, populations, standing forage, time scale, frame rate and CPU/GPU frame times.", Tags = new[] { "evosim" })]
         static object Status()
         {
             var host = Object.FindFirstObjectByType<SimulationHost>();
@@ -29,6 +29,7 @@ namespace EvoSim.Unity
                 simulatedSeconds = world.TimeSeconds,
                 elk = world.Animals.CountAlive(Species.Elk),
                 wolves = world.Animals.CountAlive(Species.Wolf),
+                forageTonnes = System.Math.Round(world.Forage.TotalKilograms() / 1000.0, 2),
                 timeScale = host.TimeScale,
                 fps = Mathf.RoundToInt(1f / Mathf.Max(Time.smoothDeltaTime, 1e-4f)),
                 cpuMainMs = System.Math.Round(timings[0].cpuMainThreadFrameTime, 2),

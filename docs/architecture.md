@@ -31,6 +31,8 @@ flowchart LR
 - **Spatial queries.** A uniform grid answers "who is within my sense radius" without scanning every animal.
 - **Environment maps.** Height, slope, water and plant biomass are rasters sampled by the core. They are generated from the study-area data by the tools in `tools/`.
 
+- **Forage.** Grass and forbs live on a 10 m grid (`ForageField`) built from aerial imagery. Grazers eat from their cell in `GrazingSystem`; `ForageSystem` regrows the whole field once per simulated minute.
+
 ## Brains
 
 Each animal's decisions go through `IBrain`. The first implementation scores needs (hunger, thirst, mating drive, safety), picks the most urgent one and chooses a target and a movement intent. Gene values set its parameters, so evolution tunes behaviour. Other brains can be dropped in behind the same interface: an evolved neural network, or a brain derived from the FlyWire *Drosophila* connectome.
