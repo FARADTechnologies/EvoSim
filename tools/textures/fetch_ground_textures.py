@@ -24,12 +24,15 @@ OUT = ROOT / "unity" / "Assets" / "EvoSim" / "Art" / "Ground"
 HEADERS = {"User-Agent": "EvoSim/0.1 (github.com/FARADTechnologies/EvoSim)"}
 
 # Terrain layer order must match tools/imagery/build_landcover.py (splat channels).
+# (layer, Poly Haven id, tile size in metres, albedo tint). The tint brings each texture
+# to the brightness the NAIP imagery shows from above; the pine-needle litter in
+# particular reads orange from a distance without it.
 LAYERS = [
-    ("dry meadow", "withered_grass", 4.0),
-    ("green meadow", "grass_ground", 4.0),
-    ("forest floor", "forest_leaves_04", 3.0),
-    ("rock", "rock_face_03", 8.0),
-    ("gravel", "floor_pebbles_01", 3.0),
+    ("dry meadow", "withered_grass", 4.0, [0.82, 0.80, 0.74]),
+    ("green meadow", "grass_ground", 4.0, [0.85, 0.88, 0.80]),
+    ("forest floor", "forest_leaves_04", 3.0, [0.45, 0.47, 0.38]),
+    ("rock", "rock_face_03", 8.0, [0.85, 0.85, 0.85]),
+    ("gravel", "floor_pebbles_01", 3.0, [0.95, 0.95, 0.95]),
 ]
 
 
@@ -47,7 +50,7 @@ def main():
     ap.add_argument("--res", default="2k", choices=["1k", "2k", "4k"])
     args = ap.parse_args()
     records = []
-    for layer, asset, tile in LAYERS:
+    for layer, asset, tile, tint in LAYERS:
         info = json.loads(get(f"https://api.polyhaven.com/info/{asset}"))
         files = json.loads(get(f"https://api.polyhaven.com/files/{asset}"))
         dest = OUT / asset
@@ -67,7 +70,7 @@ def main():
 
         authors = ", ".join(f"{name} ({role})" for name, role in info.get("authors", {}).items())
         records.append({"layer": layer, "asset": asset, "name": info["name"], "authors": authors,
-                        "url": f"https://polyhaven.com/a/{asset}", "licence": "CC0", "tileMeters": tile,
+                        "url": f"https://polyhaven.com/a/{asset}", "licence": "CC0", "tileMeters": tile, "tint": tint,
                         "resolution": args.res})
         print(f"{layer:14s} {asset:20s} {authors}")
 

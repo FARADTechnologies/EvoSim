@@ -7,7 +7,12 @@
     "url": "https://polyhaven.com/a/withered_grass",
     "licence": "CC0",
     "tileMeters": 4.0,
-    "resolution": "2k"
+    "resolution": "2k",
+    "tint": [
+      0.82,
+      0.8,
+      0.74
+    ]
   },
   {
     "layer": "green meadow",
@@ -17,7 +22,12 @@
     "url": "https://polyhaven.com/a/grass_ground",
     "licence": "CC0",
     "tileMeters": 4.0,
-    "resolution": "2k"
+    "resolution": "2k",
+    "tint": [
+      0.85,
+      0.88,
+      0.8
+    ]
   },
   {
     "layer": "forest floor",
@@ -27,7 +37,12 @@
     "url": "https://polyhaven.com/a/forest_leaves_04",
     "licence": "CC0",
     "tileMeters": 3.0,
-    "resolution": "2k"
+    "resolution": "2k",
+    "tint": [
+      0.45,
+      0.47,
+      0.38
+    ]
   },
   {
     "layer": "rock",
@@ -37,7 +52,12 @@
     "url": "https://polyhaven.com/a/rock_face_03",
     "licence": "CC0",
     "tileMeters": 8.0,
-    "resolution": "2k"
+    "resolution": "2k",
+    "tint": [
+      0.85,
+      0.85,
+      0.85
+    ]
   },
   {
     "layer": "gravel",
@@ -47,6 +67,11 @@
     "url": "https://polyhaven.com/a/floor_pebbles_01",
     "licence": "CC0",
     "tileMeters": 3.0,
-    "resolution": "2k"
+    "resolution": "2k",
+    "tint": [
+      0.95,
+      0.95,
+      0.95
+    ]
   }
 ]

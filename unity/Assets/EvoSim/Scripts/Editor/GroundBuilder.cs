@@ -24,6 +24,7 @@ namespace EvoSim.Unity.Editor
             public string asset;
             public string name;
             public float tileMeters;
+            public float[] tint;
         }
 
         [Serializable]
@@ -102,6 +103,9 @@ namespace EvoSim.Unity.Editor
             layer.maskMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{dir}/mask.png");
             layer.tileSize = new Vector2(r.tileMeters, r.tileMeters);
             layer.normalScale = 1f;
+            var t = r.tint != null && r.tint.Length == 3 ? r.tint : new[] { 1f, 1f, 1f };
+            layer.diffuseRemapMin = Vector4.zero;
+            layer.diffuseRemapMax = new Vector4(t[0], t[1], t[2], 1f);
             EditorUtility.SetDirty(layer);
             return layer;
         }

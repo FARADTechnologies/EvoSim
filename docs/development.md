@@ -22,6 +22,8 @@ unity open unity --args "-automated"
 
 `-automated` makes the editor take the default answer on modal dialogs (for example the URP material upgrade prompt) instead of waiting for a click, which matters when the editor is driven from scripts.
 
+Keep Unity Hub running and signed in while the editor starts: the Personal licence refreshes its access token through the Hub, and without it the editor exits with *No valid Unity Editor license found*.
+
 The main scene is `Assets/EvoSim/Scenes/LamarValley.unity`. Its `Simulation` object carries `SimulationHost`, which owns the `EvoSim.Core` world and advances it in fixed ticks; its inspector exposes the seed, starting populations and time scale.
 
 ## Project layout inside Unity
@@ -59,6 +61,7 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 | --- | --- |
 | `evosim_apply_project_defaults` | Direct3D 11 first on Windows, run in background |
 | `evosim_build_terrain --folder …` | Terrain from `height.r16` + `terrain.json` (deferred, task `terrain`) |
+| `evosim_build_ground --folder …` | Terrain layers from `Art/Ground` and NAIP splat maps (deferred, task `ground`) |
 | `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing (deferred, task `environment`) |
 | `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation |
 

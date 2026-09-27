@@ -26,7 +26,7 @@
 | Layer | Dataset | Resolution | Licence |
 | --- | --- | --- | --- |
 | Elevation | USGS 3DEP 1 m DEM, `WY_YellowstoneNP_2020_D20` | 1 m | Public domain |
-| Imagery (planned) | USDA NAIP | 0.6 m | Public domain |
+| Imagery | USDA NAIP, July 2022 | 0.6 m | Public domain |
 | Rivers and water bodies (planned) | USGS National Hydrography Dataset | 1:24 000 | Public domain |
 | Land cover (planned) | USGS NLCD | 30 m | Public domain |
 
@@ -62,3 +62,13 @@ unity command evosim_build_terrain --folder Assets/EvoSim/Terrain/LamarValley
 ```
 
 This writes `LamarValley.asset` (TerrainData, 5000 × 820 × 5000 m, stored through Git LFS), places or updates the terrain in the open scene at the origin and connects it to the `SimulationHost`, whose world then walks on the real relief. Heights in Unity are relative to the lowest point of the area (1 982 m); `terrain.json` keeps the absolute offset.
+
+## Ground cover
+
+![NAIP imagery (left) and the ground classes derived from it (right)](img/lamar-naip.jpg)
+
+![Ground classes](img/lamar-landcover.png)
+
+`tools/imagery/build_landcover.py` classifies every metre of the July 2022 NAIP imagery by vegetation index (NDVI), brightness, local texture and slope: dry meadow 44 %, green meadow 27 %, forest floor 12 %, gravel 9 % (river bars and the road), tree canopy 6 %, rock 1 %, open water 0.4 %. It writes `splat_0.png` / `splat_1.png` (five terrain-layer weights) and `landcover.png` / `landcover.json` for the simulation. `tools/textures/fetch_ground_textures.py` downloads the matching CC0 textures, and `unity command evosim_build_ground --folder Assets/EvoSim/Terrain/LamarValley` paints the terrain.
+
+![Lamar Valley in Unity with ground materials](img/lamar-unity-ground.png)

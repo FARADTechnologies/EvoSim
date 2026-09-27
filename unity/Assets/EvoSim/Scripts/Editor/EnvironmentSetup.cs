@@ -39,10 +39,10 @@ namespace EvoSim.Unity.Editor
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
             RenderSettings.defaultReflectionResolution = 256;
 
-            // Distance haze: about a fifth of the light is lost over the 5 km study area.
+            // Distance haze: under a tenth of the light is lost over the 5 km study area.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0001f;
+            RenderSettings.fogDensity = 0.00006f;
             RenderSettings.fogColor = new Color(0.66f, 0.72f, 0.80f);
 
             var sun = SetupSun(sunAzimuth + skyRotation, sunElevation);
@@ -125,7 +125,7 @@ namespace EvoSim.Unity.Editor
             sun.type = LightType.Directional;
             sun.name = "Sun";
             sun.transform.rotation = Quaternion.Euler(elevation, 180f + azimuth, 0f);
-            sun.intensity = 2.2f;
+            sun.intensity = 1.4f;
             sun.useColorTemperature = true;
             sun.colorTemperature = 5600f;
             sun.color = Color.white;
@@ -232,7 +232,7 @@ namespace EvoSim.Unity.Editor
             tonemapping.mode.Override(TonemappingMode.ACES);
 
             var color = Override<ColorAdjustments>(profile);
-            color.postExposure.Override(0.1f);
+            color.postExposure.Override(-0.35f);
             color.contrast.Override(8f);
             color.saturation.Override(6f);
 
