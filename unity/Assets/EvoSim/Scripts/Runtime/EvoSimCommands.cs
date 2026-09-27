@@ -10,7 +10,7 @@ namespace EvoSim.Unity
     /// </summary>
     public static class EvoSimCommands
     {
-        [CliCommand("evosim_status", "Report the running EvoSim simulation: tick, simulated time, populations, time scale and frame rate.", Tags = new[] { "evosim" })]
+        [CliCommand("evosim_status", "Report the running EvoSim simulation: tick, simulated time, populations, time scale, frame rate and CPU/GPU frame times.", Tags = new[] { "evosim" })]
         static object Status()
         {
             var host = Object.FindFirstObjectByType<SimulationHost>();
@@ -18,6 +18,10 @@ namespace EvoSim.Unity
                 return new { running = false, reason = "No SimulationHost is active; enter play mode in the LamarValley scene." };
 
             var world = host.World;
+            // Frame timings lag a few frames behind; zeros mean the platform does not report them.
+            FrameTimingManager.CaptureFrameTimings();
+            var timings = new FrameTiming[1];
+            FrameTimingManager.GetLatestTimings(1, timings);
             return new
             {
                 running = true,
@@ -27,6 +31,9 @@ namespace EvoSim.Unity
                 wolves = world.Animals.CountAlive(Species.Wolf),
                 timeScale = host.TimeScale,
                 fps = Mathf.RoundToInt(1f / Mathf.Max(Time.smoothDeltaTime, 1e-4f)),
+                cpuMainMs = System.Math.Round(timings[0].cpuMainThreadFrameTime, 2),
+                cpuRenderMs = System.Math.Round(timings[0].cpuRenderThreadFrameTime, 2),
+                gpuMs = System.Math.Round(timings[0].gpuFrameTime, 2),
             };
         }
 
