@@ -72,3 +72,21 @@ This writes `LamarValley.asset` (TerrainData, 5000 × 820 × 5000 m, stored thro
 `tools/imagery/build_landcover.py` classifies every metre of the July 2022 NAIP imagery by vegetation index (NDVI), brightness, local texture and slope: dry meadow 44 %, green meadow 27 %, forest floor 12 %, gravel 9 % (river bars and the road), tree canopy 6 %, rock 1 %, open water 0.4 %. It writes `splat_0.png` / `splat_1.png` (five terrain-layer weights) and `landcover.png` / `landcover.json` for the simulation. `tools/textures/fetch_ground_textures.py` downloads the matching CC0 textures, and `unity command evosim_build_ground --folder Assets/EvoSim/Terrain/LamarValley` paints the terrain.
 
 ![Lamar Valley in Unity with ground materials](img/lamar-unity-ground.png)
+
+## Trees
+
+![Crowns detected in NAIP imagery (densest 600 m patch)](img/lamar-tree-crowns.jpg)
+
+Douglas fir stands cover the slopes on both sides of the valley. `tools/vegetation/place_trees.py` finds them in the same NAIP imagery: conifer crowns and their shadows are the darkest vegetated patches, so after a 1.5 m blur every local brightness minimum darker than open meadow (mean RGB below 75) with NDVI above 0.15, at least 5 m from a darker one, becomes a tree. That gives 21,245 trees. Model variant, height (0.75-1.3 times the model), width and rotation are drawn from a seeded generator, so every run plants the same forest. The result is `Terrain/LamarValley/trees.json`, with positions in metres from the terrain's south-west corner; the simulation can read the same file.
+
+The model is Poly Haven's CC0 *Fir Tree 01* in three variants (19, 14 and 14.5 m). `tools/vegetation/build_trees.py` downloads it and runs `blender_tree_lods.py` in background Blender, which builds
+
+| LOD | Shown until (share of screen height) | Triangles (a / b / c) | Made from |
+| --- | --- | --- | --- |
+| LOD0 | 45 % | 40k / 26k / 13k | Poly Haven's lightest LOD, 75 % of the needle cards (kept cards 12 % larger), branches and trunk decimated |
+| LOD1 | 15 % | 11k / 6.5k / 3.2k | 22 % of the needle cards (twice as large), smallest branchlets pruned, no dead branches |
+| LOD2 | 0.2 % | 4 | Two crossed quads with albedo rendered in Cycles |
+
+Needle-card normals point away from the trunk and slightly up, the usual treatment for game foliage: cards are seen from both sides and URP does not flip back-face normals, so the modelled normals left half the needles lit as if facing away from the sun. The billboards use the same rounded-crown normals, computed per row from the crown's width, and their albedo is darkened to match the self-shadowing of the mesh LODs. `unity command evosim_build_vegetation --folder Assets/EvoSim/Terrain/LamarValley` creates the materials and prefabs and plants the trees.
+
+![Fir stands in Unity](img/lamar-unity-trees.jpg)

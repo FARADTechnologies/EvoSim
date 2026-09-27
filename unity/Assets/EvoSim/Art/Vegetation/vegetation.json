@@ -1,0 +1,94 @@
+[
+  {
+    "name": "FirTree01",
+    "asset": "fir_tree_01",
+    "title": "Fir Tree 01",
+    "authors": "Rob Tuytel (photography), Rico Cilliers (modeling)",
+    "url": "https://polyhaven.com/a/fir_tree_01",
+    "licence": "CC0",
+    "lodScreenHeights": [
+      0.45,
+      0.15,
+      0.002
+    ],
+    "variants": [
+      {
+        "name": "fir_tree_01_a",
+        "height": 18.95,
+        "radius": 3.63,
+        "triangles": [
+          40331,
+          11158,
+          4
+        ]
+      },
+      {
+        "name": "fir_tree_01_b",
+        "height": 14.08,
+        "radius": 3.22,
+        "triangles": [
+          26250,
+          6531,
+          4
+        ]
+      },
+      {
+        "name": "fir_tree_01_c",
+        "height": 14.55,
+        "radius": 3.66,
+        "triangles": [
+          13354,
+          3246,
+          4
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "fir_tree_01_bark",
+        "textures": "fir_tree_01_bark",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_dead_branches",
+        "textures": "fir_tree_01_bark",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_twig",
+        "textures": "twig",
+        "cutout": true
+      },
+      {
+        "name": "fir_tree_01_trunk_a",
+        "textures": "fir_tree_01_trunk_a",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_trunk_b",
+        "textures": "fir_tree_01_trunk_b",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_trunk_c",
+        "textures": "fir_tree_01_trunk_c",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_a_billboard",
+        "textures": "fir_tree_01_a_billboard",
+        "cutout": true
+      },
+      {
+        "name": "fir_tree_01_b_billboard",
+        "textures": "fir_tree_01_b_billboard",
+        "cutout": true
+      },
+      {
+        "name": "fir_tree_01_c_billboard",
+        "textures": "fir_tree_01_c_billboard",
+        "cutout": true
+      }
+    ]
+  }
+]

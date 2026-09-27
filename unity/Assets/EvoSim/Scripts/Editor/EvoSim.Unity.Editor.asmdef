@@ -6,6 +6,7 @@
         "EvoSim.Unity",
         "Unity.Pipeline.Attributes",
         "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.GPUDriven.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [

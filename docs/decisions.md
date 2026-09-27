@@ -32,3 +32,7 @@ Candidates compared: Abant (TR), Nohur/Qəbələ (AZ), Göygöl–Maralgöl (AZ)
 ## D7 · Asset licence policy (2026-09-26)
 
 Only assets with a licence that allows use in this project are imported: CC0, CC-BY (with credit) or a store licence that covers Unity use. Every asset is recorded in [ASSETS.md](ASSETS.md) before it is committed.
+
+## D8 · Trees as GameObjects on the GPU Resident Drawer (2026-09-27)
+
+The 21,245 firs were first planted as Unity terrain tree instances, the usual route. Unity processes each terrain tree on the CPU every frame, and with LOD-grouped prefabs that cost 30-60 ms per frame on the development laptop. The same prefabs spawned as ordinary GameObjects go through URP's GPU Resident Drawer (Unity 6), which culls, selects LODs and instances on the GPU: CPU frame time fell to about 5 ms and GPU time stayed under 4 ms for the full valley view. The trees are rebuilt from `trees.json` whenever the scene loads (under a second) instead of being saved into the scene file. LOD cross-fades are dithered but not animated, because animated cross-fades take objects off the GPU Resident Drawer.
