@@ -4,9 +4,11 @@ Steps:
   1. Ask The National Map which 1 m DEM tiles cover the study area.
   2. Read only the needed window from those cloud-optimised GeoTIFFs and mosaic it
      at 1 m (cached in data/raw so later runs work offline).
-  3. Resample to a Unity heightmap (2^n + 1 samples per side) and write it as
+  3. Carve river and creek channels into it when tools/water/build_water.py has written
+     their depth (data/raw/lamar_channel_depth_1m.tif); that script reruns this one.
+  4. Resample to a Unity heightmap (2^n + 1 samples per side) and write it as
      16-bit little-endian RAW together with a JSON description of its scale.
-  4. Write a slope raster for the simulation and a shaded preview for docs.
+  5. Write a slope raster for the simulation and a shaded preview for docs.
 
 Usage:  python tools/terrain/build_terrain.py [--resolution 2049]
 Requires: rasterio, numpy, pillow
@@ -35,6 +37,8 @@ DOCS_IMG = ROOT / "docs" / "img"
 CRS = "EPSG:26912"
 LEFT, TOP, SIZE_M = 558_994.0, 4_973_006.0, 5_000.0
 BOUNDS = (LEFT, TOP - SIZE_M, LEFT + SIZE_M, TOP)
+DEFAULT_RESOLUTION = 2049
+CHANNEL_DEPTH = RAW / "lamar_channel_depth_1m.tif"
 DATASET = "Digital Elevation Model (DEM) 1 meter"
 PROJECT = "WY_YellowstoneNP_2020_D20"
 
@@ -93,11 +97,7 @@ def shaded(h, cell):
     return Image.fromarray(np.clip(rgb * (0.4 + 0.6 * shade[..., None]), 0, 255).astype(np.uint8)), np.degrees(slope)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--resolution", type=int, default=2049, help="heightmap samples per side (2^n + 1)")
-    args = ap.parse_args()
-    n = args.resolution
+def build(n):
     if n - 1 & (n - 2):
         raise SystemExit("resolution must be 2^n + 1, e.g. 1025, 2049, 4097")
 
@@ -106,6 +106,10 @@ def main():
         nodata = ds.nodata
     if nodata is not None and (dem == nodata).any():
         raise SystemExit(f"{int((dem == nodata).sum())} cells have no data inside the study area")
+    carved = CHANNEL_DEPTH.exists()
+    if carved:
+        with rasterio.open(CHANNEL_DEPTH) as ds:
+            dem -= ds.read(1).astype(np.float64)
 
     h = resample(dem, n)
     lo, hi = float(h.min()), float(h.max())
@@ -131,6 +135,7 @@ def main():
         "heightFormat": "uint16 little-endian, row 0 = north edge, normalised between minHeight and maxHeight",
         "slopeFormat": "8-bit PNG, value / 255 * 90 = degrees",
         "source": "USGS 3DEP 1 m DEM, " + PROJECT + " (public domain)",
+        "channelsCarved": carved,
     }
     (OUT / "terrain.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -138,6 +143,13 @@ def main():
     preview.resize((1024, 1024), Image.LANCZOS).save(DOCS_IMG / "lamar-terrain.png")
     print(json.dumps({k: meta[k] for k in ("resolution", "cellMeters", "minHeight", "maxHeight")}, indent=2))
     print(f"gentle (<10 deg) {float((slope < 10).mean()) * 100:.1f}%  steep (>30 deg) {float((slope > 30).mean()) * 100:.1f}%")
+    print("channels carved" if carved else "channels not carved (run tools/water/build_water.py)")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--resolution", type=int, default=DEFAULT_RESOLUTION, help="heightmap samples per side (2^n + 1)")
+    build(ap.parse_args().resolution)
 
 
 if __name__ == "__main__":

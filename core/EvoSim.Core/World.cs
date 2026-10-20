@@ -20,6 +20,7 @@ namespace EvoSim.Core
         public SimConfig Config { get; }
         public HeightField Terrain { get; }
         public ForageField Forage { get; }
+        public WaterField Water { get; }
         public AnimalStore Animals { get; } = new AnimalStore();
         public SpatialGrid Grid { get; }
 
@@ -40,11 +41,13 @@ namespace EvoSim.Core
         };
 
         /// <param name="forage">Forage map; without one, uniform forage of <see cref="SimConfig.DefaultForageGramsPerSquareMetre"/>.</param>
-        public World(SimConfig config, HeightField terrain, ForageField forage = null)
+        /// <param name="water">Distance-to-water map; without one, water is everywhere.</param>
+        public World(SimConfig config, HeightField terrain, ForageField forage = null, WaterField water = null)
         {
             Config = config ?? throw new ArgumentNullException(nameof(config));
             Terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
             Forage = forage ?? ForageField.Uniform(terrain.SizeMeters, config.DefaultForageGramsPerSquareMetre);
+            Water = water ?? WaterField.Everywhere(terrain.SizeMeters);
             Grid = new SpatialGrid(terrain.SizeMeters, config.GridCellMeters);
             _rng = new Pcg32(config.Seed);
         }
