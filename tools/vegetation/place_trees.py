@@ -4,7 +4,7 @@ Conifer crowns and their shadows are the darkest vegetated patches in the imager
 each crown is darkest near its middle. After a light blur, every local brightness minimum
 that is dark and vegetated enough becomes one tree. Height, width, rotation and which
 model variant stands there are drawn from a seeded random generator, so the result is the
-same on every run.
+same on every run. Species follows elevation: Douglas fir low, lodgepole pine higher up.
 
 Writes unity/Assets/EvoSim/Terrain/LamarValley/trees.json (positions in metres from the
 terrain's south-west corner, x east, z north), read by the Unity vegetation builder and
@@ -32,9 +32,15 @@ BLUR_METRES = 1.5        # smooths needle-scale texture, keeps crowns apart
 MIN_SPACING = 5          # window (m) in which a crown must be the darkest point
 MAX_BRIGHTNESS = 75      # mean RGB of crown centres; open meadow is 100-130
 MIN_NDVI = 0.15          # excludes dark water and rock shadow
-# Model variants of Poly Haven fir_tree_01 and how often each stands in the valley:
-# a is a full 19 m tree, b a 14 m one, c a sparse 14.5 m one.
-VARIANTS = [("fir_tree_01_a", 0.4), ("fir_tree_01_b", 0.4), ("fir_tree_01_c", 0.2)]
+# Model variants and how often each is picked within its species. Fir (Douglas fir):
+# a is a full 19 m tree, b a 14 m one, c a sparse 14.5 m one. Pine (lodgepole pine
+# stand-in): a 20 m, b 15 m, c 17.5 m.
+FIR = [("fir_tree_01_a", 0.4), ("fir_tree_01_b", 0.4), ("fir_tree_01_c", 0.2)]
+PINE = [("pine_tree_01_a", 0.4), ("pine_tree_01_b", 0.3), ("pine_tree_01_c", 0.3)]
+# Douglas fir holds the lower slopes of the northern range; lodgepole pine takes over
+# higher up. Below PINE_FROM_M every tree is fir; the pine share then rises linearly to
+# PINE_MAX_SHARE at PINE_FULL_M and stays there (the rest stand for subalpine fir).
+PINE_FROM_M, PINE_FULL_M, PINE_MAX_SHARE = 2300.0, 2550.0, 0.8
 HEIGHT_SCALE = (0.75, 1.3)
 WIDTH_JITTER = 0.1
 
@@ -49,6 +55,16 @@ def detect(bands):
     return rows, cols
 
 
+def elevation_at(x, z):
+    meta = json.loads((TERRAIN / "terrain.json").read_text())
+    n = meta["resolution"]
+    raw = np.frombuffer((TERRAIN / "height.r16").read_bytes(), dtype="<u2").reshape(n, n)
+    size = meta["sizeMeters"]
+    col = np.clip(np.round(x / size * (n - 1)).astype(int), 0, n - 1)
+    row = np.clip(np.round((size - z) / size * (n - 1)).astype(int), 0, n - 1)  # row 0 = north
+    return meta["minHeight"] + raw[row, col].astype(np.float64) / 65535 * (meta["maxHeight"] - meta["minHeight"])
+
+
 def main():
     with rasterio.open(NAIP) as ds:
         bands = ds.read()
@@ -57,15 +73,20 @@ def main():
     rng = np.random.default_rng(SEED)
     n = len(rows)
 
-    names = [v for v, _ in VARIANTS]
-    weights = np.array([w for _, w in VARIANTS])
-    prototype = rng.choice(len(names), size=n, p=weights / weights.sum())
-    height = rng.uniform(*HEIGHT_SCALE, size=n)
-    width = height * rng.uniform(1 - WIDTH_JITTER, 1 + WIDTH_JITTER, size=n)
-    rotation = rng.uniform(0, 2 * np.pi, size=n)
     # Imagery row 0 is the north edge; the terrain's z runs north from its south edge.
     x = cols + 0.5 + rng.uniform(-0.5, 0.5, size=n)
     z = size - (rows + 0.5) + rng.uniform(-0.5, 0.5, size=n)
+
+    names = [v for v, _ in FIR + PINE]
+    elevation = elevation_at(x, z)
+    pine_share = np.clip((elevation - PINE_FROM_M) / (PINE_FULL_M - PINE_FROM_M), 0, 1) * PINE_MAX_SHARE
+    is_pine = rng.random(n) < pine_share
+    fir_w = np.array([w for _, w in FIR]); pine_w = np.array([w for _, w in PINE])
+    prototype = np.where(is_pine, len(FIR) + rng.choice(len(PINE), size=n, p=pine_w / pine_w.sum()),
+                         rng.choice(len(FIR), size=n, p=fir_w / fir_w.sum()))
+    height = rng.uniform(*HEIGHT_SCALE, size=n)
+    width = height * rng.uniform(1 - WIDTH_JITTER, 1 + WIDTH_JITTER, size=n)
+    rotation = rng.uniform(0, 2 * np.pi, size=n)
 
     out = {
         "source": "Crown centres detected in USDA NAIP 2022 imagery (tools/vegetation/place_trees.py)",
@@ -93,7 +114,7 @@ def main():
         draw.ellipse([cc * 2 - 4, rr * 2 - 4, cc * 2 + 4, rr * 2 + 4], outline=(255, 60, 200), width=2)
     DOCS_IMG.mkdir(parents=True, exist_ok=True)
     img.save(DOCS_IMG / "lamar-tree-crowns.jpg", quality=88)
-    print(f"{n} trees; variant counts {np.bincount(prototype, minlength=len(names)).tolist()}")
+    print(f"{n} trees, {int(is_pine.sum())} pines; variant counts {np.bincount(prototype, minlength=len(names)).tolist()}")
 
 
 if __name__ == "__main__":

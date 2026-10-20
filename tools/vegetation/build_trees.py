@@ -49,6 +49,30 @@ TREES = [
         # captures: billboards came out 15 % brighter than LOD1 before the overall factor).
         "billboardOcclusion": 0.3,
         "billboardBrightness": 0.8,
+        "twigShading": (0.8, 0.2),  # needle albedo: darkening, green mix (see pack_twig)
+        # Scale on the needles' photographed smoothness: thin needles facing every way
+        # reflected the sky and read pale blue-white at full smoothness.
+        "twigSmoothness": 0.5,
+    },
+    {
+        # Lodgepole pine stand-in for the higher slopes. Its needles are modelled as strands
+        # (about 31 triangles per tuft, 270-420k per tree even at Poly Haven's LOD2), so far
+        # fewer, larger tufts are kept. Decimating the tufts instead slid the strands' UVs
+        # off the needles in the texture and turned them cream-white.
+        "asset": "pine_tree_01", "name": "PineTree01", "variants": ["a", "b", "c"],
+        "source_lod": "LOD2",
+        "lod0": {"twig": 0.1, "twig_scale": 1.9, "bark": 0.35, "trunk": 0.25, "dead": 0.5},
+        "lod1": {"twig": 0.025, "twig_scale": 3.2, "bark": 0.5, "bark_prune": 0.3, "trunk": 0.06, "dead": 0.0},
+        "billboard": {"source_lod": "LOD2", "atlas": [1024, 1024], "samples": 64, "ao_distance": 1.5},
+        "lodScreenHeights": [0.45, 0.15, 0.002],
+        "billboardOcclusion": 0.3,
+        "billboardBrightness": 0.8,
+        "twigShading": (1.0, 0.0),
+        # The source's needles are a pale olive (sRGB 96, 88, 65 on average) that read cream
+        # in the valley's sun; lodgepole needles are yellow-green to dark green.
+        "twigTint": (0.7, 0.95, 0.55),
+        "twigSmoothness": 0.2,
+        "barkTiling": [1.2, 0.1],  # the pine's bark material scales its UVs by this
     },
 ]
 
@@ -148,14 +172,16 @@ def pack_surface(tex, key, dest):
     save(mask_map(load(tex / f"{key}_rough_1k.png", "L")), dest / f"{key}_mask.png", "RGBA")
 
 
-def pack_twig(tex, prefix, dest):
-    """Needle cards: the .blend darkens the texture to 80 % and multiplies a dark green
-    into the parts the twig mask marks; bake the average of that into the albedo."""
+def pack_twig(tex, prefix, dest, darken, green_mix, tint=(1.0, 1.0, 1.0)):
+    """Needle albedo as the .blend shades it. The fir's material darkens the texture to
+    80 % and multiplies a dark green into the parts the twig mask marks (baked here as
+    its average, green_mix 0.2); the pine's uses the texture as it is. `tint` then
+    multiplies the linear colour."""
     diff = to_linear(load(tex / f"{prefix}_twig_diff_1k.png", "RGB"))
     alpha = load(tex / f"{prefix}_twig_alpha_1k.png", "L")
     mask = load(tex / f"{prefix}_twig_mask_1k.png", "L")[..., None]
     green = np.array([0.086, 0.138, 0.026], np.float32)
-    colour = diff * 0.8 * (1 - 0.2 * mask * (1 - green))
+    colour = diff * darken * (1 - green_mix * mask * (1 - green)) * np.array(tint, np.float32)
     save(np.dstack([to_srgb(colour), alpha]), dest / "twig_albedo.png", "RGBA")
     Image.open(tex / f"{prefix}_twig_nor_gl_1k.png").convert("RGB").save(dest / "twig_normal.png", optimize=True)
     save(mask_map(load(tex / f"{prefix}_twig_rough_1k.png", "L")), dest / "twig_mask.png", "RGBA")
@@ -209,7 +235,7 @@ def crown_normals(alpha):
     return n / np.linalg.norm(n, axis=-1, keepdims=True)
 
 
-def pack_billboard(report, occlusion, brightness, dest, name):
+def pack_billboard(report, occlusion, brightness, dest, name, tint=(1.0, 1.0, 1.0)):
     bb = report["billboard"]
     aw, ah = bb["atlas"]
     albedo = np.zeros((ah, aw, 4), np.float32)
@@ -219,6 +245,7 @@ def pack_billboard(report, occlusion, brightness, dest, name):
         a = np.clip(r["alpha"], 0, 1)
         colour = r["albedo"] / np.maximum(a[..., None], 1e-4)
         colour *= brightness * (1 - occlusion + occlusion * np.clip(r["ao"] / np.maximum(a, 1e-4), 0, 1))[..., None]
+        colour *= np.array(tint, np.float32)
         colour = dilate(colour, a > 0.02)
         u0, u1, v0, v1 = bb["cells"][view]
         x0, y0 = round(u0 * aw), round((1 - v1) * ah)
@@ -265,13 +292,14 @@ def main():
         tex = blend.parent / "textures"
         prefix = tree["asset"]
         pack_surface(tex, f"{prefix}_bark", dest)
-        pack_twig(tex, prefix, dest)
+        pack_twig(tex, prefix, dest, *tree["twigShading"], tree.get("twigTint", (1.0, 1.0, 1.0)))
         variants = []
         for v in tree["variants"]:
             name = f"{prefix}_{v}"
             pack_surface(tex, f"{prefix}_trunk_{v}", dest)
             report = json.loads((work / f"{name}.json").read_text(encoding="utf-8"))
-            pack_billboard(report, tree["billboardOcclusion"], tree["billboardBrightness"], dest, name)
+            pack_billboard(report, tree["billboardOcclusion"], tree["billboardBrightness"], dest, name,
+                           tree.get("twigTint", (1.0, 1.0, 1.0)))
             copy_fbx(work / f"{name}.fbx", dest / f"{name}.fbx")
             variants.append({"name": name, "height": round(report["billboard"]["height"], 2),
                              "radius": round(report["billboard"]["radius"], 2), "triangles": report["triangles"]})
@@ -284,9 +312,9 @@ def main():
             "lodScreenHeights": tree["lodScreenHeights"], "variants": variants,
             # Blender material name -> texture set; alpha-clipped sets render both faces.
             "materials": [
-                {"name": f"{prefix}_bark", "textures": f"{prefix}_bark", "cutout": False},
+                {"name": f"{prefix}_bark", "textures": f"{prefix}_bark", "cutout": False, "tiling": tree.get("barkTiling", [1.0, 1.0])},
                 {"name": f"{prefix}_dead_branches", "textures": f"{prefix}_bark", "cutout": False},
-                {"name": f"{prefix}_twig", "textures": "twig", "cutout": True},
+                {"name": f"{prefix}_twig", "textures": "twig", "cutout": True, "smoothness": tree["twigSmoothness"]},
                 *[{"name": f"{prefix}_trunk_{v}", "textures": f"{prefix}_trunk_{v}", "cutout": False} for v in tree["variants"]],
                 *[{"name": f"{prefix}_{v}_billboard", "textures": f"{prefix}_{v}_billboard", "cutout": True} for v in tree["variants"]],
             ],

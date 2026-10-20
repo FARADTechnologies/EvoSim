@@ -38,6 +38,7 @@ namespace EvoSim.Unity.Editor
             public bool cutout;
             public float[] tint;
             public float smoothness = 1f;
+            public float[] tiling;
         }
 
         [Serializable]
@@ -258,6 +259,9 @@ namespace EvoSim.Unity.Editor
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(albedo));
+            // URP Lit applies the base map's scale to the normal and mask maps too.
+            var tiling = spec.tiling != null && spec.tiling.Length == 2 ? new Vector2(spec.tiling[0], spec.tiling[1]) : Vector2.one;
+            mat.SetTextureScale("_BaseMap", tiling);
             var tint = spec.tint != null && spec.tint.Length == 3 ? new Color(spec.tint[0], spec.tint[1], spec.tint[2]) : Color.white;
             mat.SetColor("_BaseColor", tint);
             SetMap(mat, "_BumpMap", "_NORMALMAP", normal);
