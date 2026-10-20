@@ -11,6 +11,12 @@ namespace EvoSim.Core.Energy
         /// <summary>Energy density of body fat, joules per kilogram.</summary>
         public const float FatJoulesPerKg = 39e6f;
 
+        /// <summary>
+        /// Energy stored per gram of forage dry matter eaten: metabolizable energy of
+        /// temperate range grasses, about 8 MJ/kg, times 0.75 for turning it into reserves.
+        /// </summary>
+        public const float ForageJoulesPerGram = 8000f * 0.75f;
+
         const float Gravity = 9.81f;
         const float MuscleEfficiency = 0.25f;
 

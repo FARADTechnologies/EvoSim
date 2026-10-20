@@ -93,8 +93,8 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
-  m_LightingSettings: {fileID: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: 805b58ef40587c94eaf1c36f6f3aeb73, type: 2}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: 7ba367131aed03943b8d225f5f47c34a, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -169,6 +169,8 @@ MonoBehaviour:
   timeScale: 1
   maxTicksPerFrame: 400
   terrain: {fileID: 397637611}
+  forageData: {fileID: 4900000, guid: 5d20370c258b04f4f8a5d94dd3a5613f, type: 3}
+  forageInfo: {fileID: 4900000, guid: c4e0d8dac6efb0a4298ab106d46657ff, type: 3}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -354,10 +356,10 @@ Terrain:
   m_Enabled: 1
   serializedVersion: 6
   m_TerrainData: {fileID: 15600000, guid: 2a3d5dc460220f54a9cb750b195bc548, type: 2}
-  m_TreeDistance: 5000
-  m_TreeBillboardDistance: 50
+  m_TreeDistance: 7500
+  m_TreeBillboardDistance: 7500
   m_TreeCrossFadeLength: 5
-  m_TreeMaximumFullLODCount: 50
+  m_TreeMaximumFullLODCount: 0
   m_DetailObjectDistance: 80
   m_DetailObjectDensity: 1
   m_HeightmapPixelError: 4
@@ -576,6 +578,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1373606741
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1373606743}
+  - component: {fileID: 1373606742}
+  m_Layer: 0
+  m_Name: Trees
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1373606742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1373606741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8913441e0c179cf48b0d578056d1cefd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: EvoSim.Unity::EvoSim.Unity.TreeField
+  placement: {fileID: 4900000, guid: bcf401c671edff24082f1a535e12293c, type: 3}
+  terrain: {fileID: 397637611}
+  prototypes:
+  - {fileID: 8298189144647857498, guid: 961ac53e3e587384aa91d9d23b0b9d90, type: 3}
+  - {fileID: 7493910370340402234, guid: 85678dc581b49f840b795ceb288b5a8f, type: 3}
+  - {fileID: 7908968723025904126, guid: 7badff9bf2ae9e14bb3cd8210eba3fc6, type: 3}
+  - {fileID: 2567247134139533337, guid: df3d5572de99e1b42a427eea938afb37, type: 3}
+  - {fileID: 6028890299435442856, guid: 8c420531826aa2f4f94c0b9734ebc29a, type: 3}
+  - {fileID: 2828037126592726912, guid: 83da36be129a7454f98f262960ebf00a, type: 3}
+--- !u!4 &1373606743
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1373606741}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -585,3 +640,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 260432736}
   - {fileID: 397637612}
+  - {fileID: 1373606743}

@@ -7,15 +7,19 @@ Everything in this repository that was not made for EvoSim is listed here with i
 | Dataset | Provider | Licence | Used for |
 | --- | --- | --- | --- |
 | 3DEP 1 m DEM, `WY_YellowstoneNP_2020_D20` (tiles x55–56, y497–498) | U.S. Geological Survey | Public domain | Terrain heightmap and slope of the study area |
-| NAIP 0.6 m imagery, July 2022 (scenes 4411015 nw/ne, 4411007 sw/se, 4411014 ne, 4411006 se), via Microsoft Planetary Computer | USDA Farm Service Agency | Public domain | Ground-cover classes and terrain splat maps |
+| NAIP 0.6 m imagery, July 2022 (scenes 4411015 nw/ne, 4411007 sw/se, 4411014 ne, 4411006 se), via Microsoft Planetary Computer | USDA Farm Service Agency | Public domain | Ground-cover classes, terrain splat maps, tree positions and the forage map |
 
 ## Models, textures and skies
 
 | Asset | Author | Source | Licence | Used for | Changes made |
 | --- | --- | --- | --- | --- | --- |
 | Kloofendal 48d Partly Cloudy (Pure Sky), 4K HDR | Greg Zaal (original), Jarod Guest (sky edits) | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | Sky, ambient light and reflections | Imported as a cylindrical cubemap, BC6H |
-| Withered Grass (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/withered_grass) | CC0 | Terrain layer: dry meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.82, 0.8, 0.74] |
-| Grass Ground (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/grass_ground) | CC0 | Terrain layer: green meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.85, 0.88, 0.8] |
+| Withered Grass (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/withered_grass) | CC0 | Terrain layer: dry meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.62, 0.72, 0.62] |
+| Grass Ground (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/grass_ground) | CC0 | Terrain layer: green meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.78, 0.94, 1.0] |
 | Forest Leaves 04 (2K) | Rob Tuytel (All) | [Poly Haven](https://polyhaven.com/a/forest_leaves_04) | CC0 | Terrain layer: forest floor | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.45, 0.47, 0.38] |
 | Rock Face 03 (2K) | Dario Barresi (Photography), Rico Cilliers (Processing) | [Poly Haven](https://polyhaven.com/a/rock_face_03) | CC0 | Terrain layer: rock | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.85, 0.85, 0.85] |
+| Fir Tree 01 (1K), variants a, b, c | Rico Cilliers (modelling), Rob Tuytel (photography) | [Poly Haven](https://polyhaven.com/a/fir_tree_01) | CC0 | Douglas fir stands | LOD0/LOD1 reduced from Poly Haven's LOD2 (needle cards thinned, branches decimated), crossed-quad billboard rendered in Blender; foliage normals re-pointed outward; textures packed for URP Lit, needle albedo darkened as in the source material |
+| Pine Tree 01 (1K), variants a, b, c | Rico Cilliers (modelling), Rob Tuytel (photography) | [Poly Haven](https://polyhaven.com/a/pine_tree_01) | CC0 | Lodgepole pine stand-in above 2,300 m | LOD0/LOD1 reduced from Poly Haven's LOD2 (needle tufts thinned, branches decimated), crossed-quad billboard rendered in Blender; foliage normals re-pointed outward; needle albedo tinted (0.7, 0.95, 0.55), smoothness scaled to 0.2 |
+| Grass Medium 01 (1K), clumps tall a, tall b, mid b | Rico Cilliers (modelling), Rob Tuytel (photography) | [Poly Haven](https://polyhaven.com/a/grass_medium_01) | CC0 | Grass detail layers (green and dry meadow) | Poly Haven's LOD2 clumps exported alone with upward normals; green and dry textures packed for URP Lit, dry albedo tinted 0.75 |
+| Wild Rooibos Bush (1K), bushes d, e | James Ray Cock (modelling), Jenelle van Heerden (photography) | [Poly Haven](https://polyhaven.com/a/wild_rooibos_bush) | CC0 | Stand-in for big sagebrush on dry meadow | Lightest LOD, merged to one material; texture recoloured to sagebrush silver-green (sRGB 132, 138, 112) |
 | Floor Pebbles 01 (2K) | Rob Tuytel (All) | [Poly Haven](https://polyhaven.com/a/floor_pebbles_01) | CC0 | Terrain layer: gravel | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.95, 0.95, 0.95] |

@@ -13,5 +13,14 @@ namespace EvoSim.Core
 
         public int InitialElk = 60;
         public int InitialWolves = 6;
+
+        /// <summary>
+        /// Relative regrowth rate of grazed forage, per day (logistic r). Grazed grassland
+        /// swards regrow a few per cent a day in the growing season.
+        /// </summary>
+        public float ForageRegrowthPerDay = 0.05f;
+
+        /// <summary>Forage capacity used when no forage map is supplied, g/m² of dry matter.</summary>
+        public float DefaultForageGramsPerSquareMetre = 150f;
     }
 }

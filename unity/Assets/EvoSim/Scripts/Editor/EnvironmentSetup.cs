@@ -71,7 +71,9 @@ namespace EvoSim.Unity.Editor
             }
 
             DynamicGI.UpdateEnvironment();
+            BakeEnvironmentLighting();
             EditorSceneManager.MarkSceneDirty(sun.gameObject.scene);
+            EditorSceneManager.SaveScene(sun.gameObject.scene);
             AssetDatabase.SaveAssets();
 
             return new
@@ -81,6 +83,27 @@ namespace EvoSim.Unity.Editor
                 sunElevationMeasured = Mathf.Asin(Mathf.Clamp(-sun.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg,
                 profile = AssetDatabase.GetAssetPath(profile),
             };
+        }
+
+        /// <summary>
+        /// Stores the sky's ambient light and reflections with the scene. Without baked
+        /// lighting data Unity falls back to a default, much darker ambient probe whenever
+        /// the scene is reloaded (entering play mode, reopening it), which darkened the valley
+        /// by about a third. Nothing else is baked: the sun stays fully real-time.
+        /// </summary>
+        static void BakeEnvironmentLighting()
+        {
+            if (!Lightmapping.TryGetLightingSettings(out var settings) || settings == null)
+            {
+                settings = new LightingSettings { name = "LamarValleyLighting" };
+                AssetDatabase.CreateAsset(settings, $"{SettingsFolder}/LamarValleyLighting.lighting");
+                Lightmapping.lightingSettings = settings;
+            }
+            settings.bakedGI = false;
+            settings.realtimeGI = false;
+            settings.autoGenerate = false;
+            EditorUtility.SetDirty(settings);
+            Lightmapping.Bake();
         }
 
         static Cubemap ImportSky(string path)

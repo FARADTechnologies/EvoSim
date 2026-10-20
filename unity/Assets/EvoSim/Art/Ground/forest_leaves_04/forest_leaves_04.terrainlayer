@@ -6,7 +6,7 @@ TerrainLayer:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Forest Leaves 04
+  m_Name: forest_leaves_04
   m_DiffuseTexture: {fileID: 2800000, guid: 2b5e413bc4a490d4fb66c74fe28ac9dd, type: 3}
   m_NormalMapTexture: {fileID: 2800000, guid: 8dce12844c01c4a4180be2def5c670ba, type: 3}
   m_MaskMapTexture: {fileID: 2800000, guid: 381c3d8d8d599384e84f7c53f6536c23, type: 3}
@@ -19,5 +19,5 @@ TerrainLayer:
   m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
   m_DiffuseRemapMax: {x: 0.45, y: 0.47, z: 0.38, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
+  m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 0.25}
   m_SmoothnessSource: 1

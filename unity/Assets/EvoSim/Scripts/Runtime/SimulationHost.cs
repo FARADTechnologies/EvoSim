@@ -1,3 +1,4 @@
+using System;
 using EvoSim.Core;
 using EvoSim.Core.Environment;
 using UnityEngine;
@@ -24,12 +25,31 @@ namespace EvoSim.Unity
         [Tooltip("Terrain whose heights the simulation uses. Without one a flat 5 km map is used.")]
         [SerializeField] Terrain terrain;
 
+        [Tooltip("Forage map (forage.bytes) and its description (forage.json) from tools/vegetation/build_forage.py. Without them forage is uniform.")]
+        [SerializeField] TextAsset forageData;
+        [SerializeField] TextAsset forageInfo;
+
+        [Serializable]
+        class ForageInfo
+        {
+            public int resolution;
+            public float sizeMeters;
+            public float gramsPerUnit;
+        }
+
         double _accumulator;
 
         public World World { get; private set; }
 
         /// <summary>Fraction of a tick elapsed since the last step, for interpolating views.</summary>
         public float Alpha { get; private set; }
+
+        /// <summary>Points the host at a forage map; takes effect the next time the world is created.</summary>
+        public void SetForage(TextAsset data, TextAsset info)
+        {
+            forageData = data;
+            forageInfo = info;
+        }
 
         public float TimeScale
         {
@@ -40,7 +60,7 @@ namespace EvoSim.Unity
         void Awake()
         {
             var config = new SimConfig { Seed = seed, InitialElk = initialElk, InitialWolves = initialWolves };
-            World = new World(config, terrain != null ? HeightFieldFrom(terrain) : HeightField.Flat(5000f));
+            World = new World(config, terrain != null ? HeightFieldFrom(terrain) : HeightField.Flat(5000f), LoadForage());
             World.Populate();
         }
 
@@ -57,6 +77,13 @@ namespace EvoSim.Unity
             }
             if (steps == maxTicksPerFrame) _accumulator = 0;
             Alpha = (float)(_accumulator / tick);
+        }
+
+        ForageField LoadForage()
+        {
+            if (forageData == null || forageInfo == null) return null;
+            var info = JsonUtility.FromJson<ForageInfo>(forageInfo.text);
+            return ForageField.FromR16(forageData.bytes, info.resolution, info.sizeMeters, info.gramsPerUnit);
         }
 
         /// <summary>

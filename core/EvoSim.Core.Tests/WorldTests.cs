@@ -47,10 +47,12 @@ public class WorldTests
     [Fact]
     public void MovingCostsEnergy()
     {
+        // A wolf: elk may graze during the run and gain energy.
         var world = Run(4, 0);
-        float before = world.Animals.EnergyJoules[0];
+        int wolf = Array.IndexOf(world.Animals.Species, Species.Wolf);
+        float before = world.Animals.EnergyJoules[wolf];
         for (int i = 0; i < 100; i++) world.Step();
-        Assert.True(world.Animals.EnergyJoules[0] < before);
+        Assert.True(world.Animals.EnergyJoules[wolf] < before);
     }
 
     [Fact]

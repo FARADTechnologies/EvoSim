@@ -9,7 +9,11 @@ using EvoSim.Core.Environment;
 //
 //   dotnet run --project core/EvoSim.Headless -- --seed 42 --hours 2 --terrain unity/Assets/EvoSim/Terrain/LamarValley
 //
-// Without --terrain a flat 5 km map is used.
+// Without --terrain a flat 5 km map with uniform forage is used; with it, the forage map
+// (forage.bytes + forage.json) in the same folder is loaded when present.
+
+// Same number formatting on every machine, so logs from different runs compare.
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 var options = ParseArgs(args);
 ulong seed = ulong.Parse(options.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture);
@@ -21,8 +25,9 @@ var config = new SimConfig
     InitialWolves = int.Parse(options.GetValueOrDefault("wolves", "6"), CultureInfo.InvariantCulture),
 };
 
-var terrain = options.TryGetValue("terrain", out var dir) ? LoadTerrain(dir) : HeightField.Flat(5000f, 2000f);
-var world = new World(config, terrain);
+bool hasTerrain = options.TryGetValue("terrain", out var dir);
+var terrain = hasTerrain ? LoadTerrain(dir) : HeightField.Flat(5000f, 2000f);
+var world = new World(config, terrain, hasTerrain ? LoadForage(dir) : null);
 world.Populate();
 
 long ticks = (long)Math.Round(hours * 3600 / config.TickSeconds);
@@ -30,12 +35,12 @@ long reportEvery = (long)Math.Round(600 / config.TickSeconds);
 var clock = Stopwatch.StartNew();
 
 Console.WriteLine($"seed {seed}, terrain {terrain.SizeMeters / 1000:0.#} km, {hours} simulated hours ({ticks:N0} ticks)");
-Console.WriteLine("sim time   elk  wolves");
+Console.WriteLine("sim time   elk  wolves  forage t");
 for (long t = 0; t < ticks; t++)
 {
     world.Step();
     if ((t + 1) % reportEvery == 0)
-        Console.WriteLine($"{TimeSpan.FromSeconds(world.TimeSeconds),9:hh\\:mm}  {world.Animals.CountAlive(Species.Elk),4}  {world.Animals.CountAlive(Species.Wolf),6}");
+        Console.WriteLine($"{TimeSpan.FromSeconds(world.TimeSeconds),9:hh\\:mm}  {world.Animals.CountAlive(Species.Elk),4}  {world.Animals.CountAlive(Species.Wolf),6}  {world.Forage.TotalKilograms() / 1000,8:0.0}");
 }
 clock.Stop();
 Console.WriteLine($"state hash {world.ComputeStateHash():x16}");
@@ -51,6 +56,19 @@ static HeightField LoadTerrain(string directory)
         root.GetProperty("sizeMeters").GetSingle(),
         root.GetProperty("minHeight").GetSingle(),
         root.GetProperty("maxHeight").GetSingle());
+}
+
+static ForageField LoadForage(string directory)
+{
+    string metaPath = Path.Combine(directory, "forage.json");
+    if (!File.Exists(metaPath)) return null;
+    using var meta = JsonDocument.Parse(File.ReadAllText(metaPath));
+    var root = meta.RootElement;
+    return ForageField.FromR16(
+        File.ReadAllBytes(Path.Combine(directory, "forage.bytes")),
+        root.GetProperty("resolution").GetInt32(),
+        root.GetProperty("sizeMeters").GetSingle(),
+        root.GetProperty("gramsPerUnit").GetSingle());
 }
 
 static Dictionary<string, string> ParseArgs(string[] args)

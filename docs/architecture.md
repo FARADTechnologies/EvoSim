@@ -31,6 +31,8 @@ flowchart LR
 - **Spatial queries.** A uniform grid answers "who is within my sense radius" without scanning every animal.
 - **Environment maps.** Height, slope, water and plant biomass are rasters sampled by the core. They are generated from the study-area data by the tools in `tools/`.
 
+- **Forage.** Grass and forbs live on a 10 m grid (`ForageField`) built from aerial imagery. Grazers eat from their cell in `GrazingSystem`; `ForageSystem` regrows the whole field once per simulated minute.
+
 ## Brains
 
 Each animal's decisions go through `IBrain`. The first implementation scores needs (hunger, thirst, mating drive, safety), picks the most urgent one and chooses a target and a movement intent. Gene values set its parameters, so evolution tunes behaviour. Other brains can be dropped in behind the same interface: an evolved neural network, or a brain derived from the FlyWire *Drosophila* connectome.
@@ -38,7 +40,7 @@ Each animal's decisions go through `IBrain`. The first implementation scores nee
 ## Presentation
 
 - **Terrain** is a Unity terrain built from the 3DEP 1 m DEM, textured from aerial imagery and slope.
-- **Vegetation** is placed from real data (canopy height, land cover) using terrain trees and detail layers with LODs and billboards.
+- **Vegetation**: every tree stands where NAIP imagery shows a conifer crown. Trees are LOD-grouped prefabs (two mesh LODs and a crossed-quad billboard) planted as ordinary GameObjects by `TreeField` from `trees.json`, so URP's GPU Resident Drawer culls and instances them on the GPU; see [D8](decisions.md#d8--trees-as-gameobjects-on-the-gpu-resident-drawer-2026-09-27).
 - **Animals** close to the camera are skinned meshes with an Animator whose parameters come from the core (speed, state). Distant animals switch to GPU-baked vertex animation drawn with instancing.
 - **UI** uses UI Toolkit for panels and XCharts for live charts.
 

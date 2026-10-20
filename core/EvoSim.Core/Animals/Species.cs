@@ -25,9 +25,12 @@ namespace EvoSim.Core.Animals
         public float MaxSlopeDegrees;
         public float LifespanYears;
 
+        /// <summary>Forage dry matter eaten per day as a share of body mass; zero for non-grazers.</summary>
+        public float DailyIntakeFraction;
+
         /// <summary>
         /// Yellowstone elk: cows about 225 kg and bulls about 320 kg; walk 1.3 m/s,
-        /// sustained run about 13 m/s.
+        /// sustained run about 13 m/s; eat about 2.5 % of body mass in dry matter a day.
         /// </summary>
         public static readonly SpeciesProfile Elk = new SpeciesProfile
         {
@@ -40,6 +43,7 @@ namespace EvoSim.Core.Animals
             FatFraction = 0.12f,
             MaxSlopeDegrees = 40f,
             LifespanYears = 15f,
+            DailyIntakeFraction = 0.025f,
         };
 
         /// <summary>

@@ -19,6 +19,7 @@ namespace EvoSim.Core
     {
         public SimConfig Config { get; }
         public HeightField Terrain { get; }
+        public ForageField Forage { get; }
         public AnimalStore Animals { get; } = new AnimalStore();
         public SpatialGrid Grid { get; }
 
@@ -32,14 +33,18 @@ namespace EvoSim.Core
         {
             new BrainSystem(),
             new MovementSystem(),
+            new GrazingSystem(),
             new MetabolismSystem(),
             new AgingSystem(),
+            new ForageSystem(),
         };
 
-        public World(SimConfig config, HeightField terrain)
+        /// <param name="forage">Forage map; without one, uniform forage of <see cref="SimConfig.DefaultForageGramsPerSquareMetre"/>.</param>
+        public World(SimConfig config, HeightField terrain, ForageField forage = null)
         {
             Config = config ?? throw new ArgumentNullException(nameof(config));
             Terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
+            Forage = forage ?? ForageField.Uniform(terrain.SizeMeters, config.DefaultForageGramsPerSquareMetre);
             Grid = new SpatialGrid(terrain.SizeMeters, config.GridCellMeters);
             _rng = new Pcg32(config.Seed);
         }
@@ -99,7 +104,7 @@ namespace EvoSim.Core
 
         /// <summary>
         /// FNV-1a hash over the state that matters for determinism: tick, ids, species,
-        /// positions and energy (bit patterns, not rounded values).
+        /// positions, energy and total forage (bit patterns, not rounded values).
         /// </summary>
         public ulong ComputeStateHash()
         {
@@ -123,6 +128,7 @@ namespace EvoSim.Core
                 Mix((ulong)BitConverter.SingleToInt32Bits(Animals.Position[i].Y));
                 Mix((ulong)BitConverter.SingleToInt32Bits(Animals.EnergyJoules[i]));
             }
+            Mix((ulong)BitConverter.DoubleToInt64Bits(Forage.TotalKilograms()));
             return h;
         }
     }

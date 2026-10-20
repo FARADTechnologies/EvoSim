@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | Unity | 6000.3.25f1 (Unity 6.3 LTS) | The simulator itself (`unity/`) |
 | .NET SDK | 10.0 | Core tests and the headless runner (`core/`) |
-| Python | 3.11+ with `rasterio`, `numpy`, `pillow` | Rebuilding terrain data (`tools/`) |
+| Python | 3.11+ with `rasterio`, `numpy`, `pillow`, `scipy`, `OpenEXR` | Rebuilding terrain, ground and vegetation data (`tools/`) |
+| Blender | 4.2+ (5.1 used) | Tree LODs and billboards (`tools/vegetation/`, run in the background) |
 | Git LFS | 3.x | Models, textures and rasters |
 | Unity CLI | 1.0 beta | Driving the editor from a terminal (optional) |
 
@@ -59,13 +60,17 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 
 | Command | Does |
 | --- | --- |
-| `evosim_apply_project_defaults` | Direct3D 11 first on Windows, run in background |
+| `evosim_apply_project_defaults` | Direct3D 11 first on Windows, run in background, GPU Resident Drawer on |
 | `evosim_build_terrain --folder …` | Terrain from `height.r16` + `terrain.json` (deferred, task `terrain`) |
 | `evosim_build_ground --folder …` | Terrain layers from `Art/Ground` and NAIP splat maps (deferred, task `ground`) |
-| `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing (deferred, task `environment`) |
-| `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation |
+| `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing; bakes the sky's ambient light into the scene's lighting data (deferred, task `environment`) |
+| `evosim_build_vegetation --folder …` | Tree materials and LOD prefabs from `Art/Vegetation`, planted from `trees.json` by the scene's `TreeField`; grass and sagebrush detail layers from `details.json`; the forage map for the `SimulationHost` (deferred, task `vegetation`) |
+| `evosim_capture --x … --z … --distance … --pitch … --yaw … --fov … --width … --height … --path …` | Render the scene from any viewpoint around a terrain point without moving the main camera |
+| `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation; the status includes CPU main/render-thread and GPU frame times |
 
 The project uses Direct3D 11 by default: Direct3D 12 hit an unrecoverable device error on the development laptop's RTX 3050. Launch with `--args "-force-d3d11 -automated"` if a machine still picks Direct3D 12.
+
+`tools/unity/uc.sh` wraps these calls for Git Bash: `source tools/unity/uc.sh`, then `uc <command> [args]` retries while the editor is busy compiling or reloading and prints only the result, `utask <name>` waits for a deferred task, and `urefresh` imports files written outside the editor (new scripts, rebuilt rasters) and waits for the recompile.
 
 Keep the editor ticking while it is in the background with `unity command set_autotick --enable true --persist true`. Player Settings has *Run In Background* enabled so play mode keeps simulating when the window loses focus.
 

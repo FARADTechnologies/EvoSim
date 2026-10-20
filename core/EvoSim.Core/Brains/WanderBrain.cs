@@ -5,7 +5,8 @@ namespace EvoSim.Core.Brains
 {
     /// <summary>
     /// Placeholder brain: a correlated random walk that avoids slopes the species cannot
-    /// climb. The needs-based brain (issue #10) replaces it.
+    /// climb, with pauses in which grazers graze and others rest. The needs-based brain
+    /// (issue #10) replaces it.
     /// </summary>
     public sealed class WanderBrain : IBrain
     {
@@ -17,14 +18,15 @@ namespace EvoSim.Core.Brains
             var animals = world.Animals;
             ref var rng = ref animals.Rng[index];
 
-            if (intent.Activity == Activity.Rest)
+            if (intent.Activity == Activity.Rest || intent.Activity == Activity.Graze)
             {
                 if (rng.Chance(0.02f)) intent.Activity = Activity.Walk;
                 return;
             }
             if (rng.Chance(RestChance))
             {
-                intent = new Intent { Activity = Activity.Rest };
+                bool grazer = world.Profile(animals.Species[index]).DailyIntakeFraction > 0f;
+                intent = new Intent { Activity = grazer ? Activity.Graze : Activity.Rest };
                 return;
             }
 

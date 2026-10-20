@@ -1,0 +1,196 @@
+[
+  {
+    "name": "FirTree01",
+    "asset": "fir_tree_01",
+    "title": "Fir Tree 01",
+    "authors": "Rob Tuytel (photography), Rico Cilliers (modeling)",
+    "url": "https://polyhaven.com/a/fir_tree_01",
+    "licence": "CC0",
+    "lodScreenHeights": [
+      0.45,
+      0.15,
+      0.002
+    ],
+    "variants": [
+      {
+        "name": "fir_tree_01_a",
+        "height": 18.95,
+        "radius": 3.63,
+        "triangles": [
+          40331,
+          11158,
+          4
+        ]
+      },
+      {
+        "name": "fir_tree_01_b",
+        "height": 14.08,
+        "radius": 3.22,
+        "triangles": [
+          26250,
+          6531,
+          4
+        ]
+      },
+      {
+        "name": "fir_tree_01_c",
+        "height": 14.55,
+        "radius": 3.66,
+        "triangles": [
+          13354,
+          3246,
+          4
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "fir_tree_01_bark",
+        "textures": "fir_tree_01_bark",
+        "cutout": false,
+        "tiling": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "fir_tree_01_dead_branches",
+        "textures": "fir_tree_01_bark",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_twig",
+        "textures": "twig",
+        "cutout": true,
+        "smoothness": 0.5
+      },
+      {
+        "name": "fir_tree_01_trunk_a",
+        "textures": "fir_tree_01_trunk_a",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_trunk_b",
+        "textures": "fir_tree_01_trunk_b",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_trunk_c",
+        "textures": "fir_tree_01_trunk_c",
+        "cutout": false
+      },
+      {
+        "name": "fir_tree_01_a_billboard",
+        "textures": "fir_tree_01_a_billboard",
+        "cutout": true
+      },
+      {
+        "name": "fir_tree_01_b_billboard",
+        "textures": "fir_tree_01_b_billboard",
+        "cutout": true
+      },
+      {
+        "name": "fir_tree_01_c_billboard",
+        "textures": "fir_tree_01_c_billboard",
+        "cutout": true
+      }
+    ]
+  },
+  {
+    "name": "PineTree01",
+    "asset": "pine_tree_01",
+    "title": "Pine Tree 01",
+    "authors": "Rob Tuytel (photography), Rico Cilliers (modeling)",
+    "url": "https://polyhaven.com/a/pine_tree_01",
+    "licence": "CC0",
+    "lodScreenHeights": [
+      0.45,
+      0.15,
+      0.002
+    ],
+    "variants": [
+      {
+        "name": "pine_tree_01_a",
+        "height": 20.4,
+        "radius": 4.55,
+        "triangles": [
+          57651,
+          17541,
+          4
+        ]
+      },
+      {
+        "name": "pine_tree_01_b",
+        "height": 14.88,
+        "radius": 4.17,
+        "triangles": [
+          38753,
+          8510,
+          4
+        ]
+      },
+      {
+        "name": "pine_tree_01_c",
+        "height": 17.55,
+        "radius": 4.42,
+        "triangles": [
+          47097,
+          12961,
+          4
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "pine_tree_01_bark",
+        "textures": "pine_tree_01_bark",
+        "cutout": false,
+        "tiling": [
+          1.2,
+          0.1
+        ]
+      },
+      {
+        "name": "pine_tree_01_dead_branches",
+        "textures": "pine_tree_01_bark",
+        "cutout": false
+      },
+      {
+        "name": "pine_tree_01_twig",
+        "textures": "twig",
+        "cutout": true,
+        "smoothness": 0.2
+      },
+      {
+        "name": "pine_tree_01_trunk_a",
+        "textures": "pine_tree_01_trunk_a",
+        "cutout": false
+      },
+      {
+        "name": "pine_tree_01_trunk_b",
+        "textures": "pine_tree_01_trunk_b",
+        "cutout": false
+      },
+      {
+        "name": "pine_tree_01_trunk_c",
+        "textures": "pine_tree_01_trunk_c",
+        "cutout": false
+      },
+      {
+        "name": "pine_tree_01_a_billboard",
+        "textures": "pine_tree_01_a_billboard",
+        "cutout": true
+      },
+      {
+        "name": "pine_tree_01_b_billboard",
+        "textures": "pine_tree_01_b_billboard",
+        "cutout": true
+      },
+      {
+        "name": "pine_tree_01_c_billboard",
+        "textures": "pine_tree_01_c_billboard",
+        "cutout": true
+      }
+    ]
+  }
+]
