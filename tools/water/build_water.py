@@ -8,8 +8,8 @@ Steps:
      ponds, plus NAIP water pixels near them (the braided Lamar has moved since the NHD
      lines were drawn). Intermittent streams are left out; they are dry by summer.
   3. Write
-       * Terrain/LamarValley/water.bytes + water.json: distance to the nearest drinkable
-         water on a 5 m grid, which the simulation's thirst behaviour follows downhill,
+       * Terrain/LamarValley/water.bytes + water.json: walking distance to the nearest
+         drinkable water on a 5 m grid, which the thirst behaviour follows downhill,
        * Terrain/LamarValley/water_surface.obj: the water surface as a mesh at the lidar
          surface height (3DEP DEMs are hydro-flattened), which Unity imports as is,
        * data/raw/lamar_channel_depth_1m.tif: how deep to carve each channel into the
@@ -33,7 +33,8 @@ import rasterio
 from PIL import Image
 from rasterio import features
 from rasterio.transform import from_origin
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.sparse import csgraph
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "terrain"))
@@ -65,8 +66,12 @@ CREEK_DEPTH_M = 0.3
 NAIP_SEARCH_M = 40       # NAIP water further than this from any NHD feature is a shadow
 SURFACE_OFFSET_M = 0.08  # water surface sits this far below the uncarved lidar surface
 DISTANCE_CELL_M = 5
+MAX_WALK_SLOPE_DEG = 38.0       # a little under the elk's 40 degree limit
+UNREACHABLE_PENALTY_M = 5000.0
 DISTANCE_UNIT_M = 0.25
 MESH_CELL_M = 2
+MESH_MIN_WIDTH_M = 6
+MESH_MIN_AREA_M2 = 300
 
 
 def fetch_layer(name, layer):
@@ -161,17 +166,52 @@ def write_depth(depth):
         dst.write(depth, 1)
 
 
+def walking_distance(coarse, heights):
+    """Metres to walk to the nearest water over the 5 m grid, row 0 = north edge.
+
+    Straight-line distance leads animals into cliffs they cannot cross, where they stay
+    until they die of thirst. This is a shortest-path search over ground an elk can
+    actually walk: steps steeper than MAX_WALK_SLOPE_DEG do not exist, and climbing costs
+    extra, so the field's downhill direction always leads along a real route to water.
+    Cells cut off from all water keep their straight-line distance plus a large penalty.
+    """
+    n = coarse.shape[0]
+    index = np.arange(n * n).reshape(n, n)
+    max_rise = np.tan(np.radians(MAX_WALK_SLOPE_DEG))
+    rows, cols, weights = [], [], []
+    for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        a = index[max(0, -dy):n - max(0, dy), max(0, -dx):n - max(0, dx)]
+        b = index[max(0, dy):n - max(0, -dy), max(0, dx):n - max(0, -dx)]
+        run = DISTANCE_CELL_M * float(np.hypot(dx, dy))
+        rise = np.abs(heights.ravel()[a.ravel()] - heights.ravel()[b.ravel()]) / run
+        ok = rise <= max_rise
+        cost = run * (1 + 3 * rise[ok])  # the same uphill penalty as the movement system
+        rows += [a.ravel()[ok], b.ravel()[ok]]
+        cols += [b.ravel()[ok], a.ravel()[ok]]
+        weights += [cost, cost]
+    graph = sparse.csr_matrix((np.concatenate(weights), (np.concatenate(rows), np.concatenate(cols))), shape=(n * n, n * n))
+    walked = csgraph.dijkstra(graph, directed=False, indices=index[coarse], min_only=True)
+    straight = ndimage.distance_transform_edt(~coarse) * DISTANCE_CELL_M
+    cut_off = ~np.isfinite(walked)
+    walked = np.where(cut_off, straight.ravel() + UNREACHABLE_PENALTY_M, walked)
+    print(f"  walking distance: {cut_off.mean() * 100:.1f}% of cells cut off from water")
+    return walked.reshape(n, n)
+
+
 def write_distance(mask):
-    """Distance (m) from each 5 m cell to the nearest water, row 0 = north edge."""
+    """Walking distance (m) from each 5 m cell to the nearest water, row 0 = north edge."""
     n = SIZE // DISTANCE_CELL_M
     coarse = mask.reshape(n, DISTANCE_CELL_M, n, DISTANCE_CELL_M).any(axis=(1, 3))
-    distance = ndimage.distance_transform_edt(~coarse) * DISTANCE_CELL_M
+    with rasterio.open(build_terrain.fetch_dem()) as ds:
+        dem = ds.read(1).astype(np.float64)
+    heights = dem.reshape(n, DISTANCE_CELL_M, n, DISTANCE_CELL_M).mean(axis=(1, 3))
+    distance = walking_distance(coarse, heights)
     units = np.clip(np.round(distance / DISTANCE_UNIT_M), 0, 65535).astype("<u2")
     (TERRAIN / "water.bytes").write_bytes(units.tobytes())
     meta = {
         "source": "USGS NHD high resolution flowlines, areas and waterbodies with NAIP 2022 water pixels (tools/water/build_water.py)",
         "resolution": int(n), "sizeMeters": float(SIZE), "metresPerUnit": DISTANCE_UNIT_M,
-        "format": "uint16 little-endian, north row first; distance to the nearest drinkable water in metres = value * metresPerUnit",
+        "format": "uint16 little-endian, north row first; walking distance to the nearest drinkable water in metres = value * metresPerUnit",
         "waterHectares": round(float(mask.sum()) / 1e4, 2),
         "meanDistanceMeters": round(float(distance.mean()), 1),
     }
@@ -187,7 +227,15 @@ def write_mesh(mask):
         dem = ds.read(1).astype(np.float64)
     c = MESH_CELL_M
     n = SIZE // c
-    cells = ndimage.binary_dilation(mask.reshape(n, c, n, c).any(axis=(1, 3)), iterations=1)
+    # Only water wide enough for the mesh and heightmap to resolve is drawn. Narrow creeks,
+    # still drinkable in the simulation, poked through the 2.4 m terrain as broken dark blobs.
+    wide = ndimage.binary_opening(mask, iterations=MESH_MIN_WIDTH_M // 2)
+    labels, count = ndimage.label(wide)
+    sizes = np.bincount(labels.ravel(), minlength=count + 1)
+    keep = sizes >= MESH_MIN_AREA_M2
+    keep[0] = False
+    wide = keep[labels]
+    cells = ndimage.binary_dilation(wide.reshape(n, c, n, c).any(axis=(1, 3)), iterations=1)
     # Surface height per grid corner: the lidar surface smoothed over the water so the
     # mesh does not follow the scatter of returns from moving water.
     smooth = ndimage.uniform_filter(dem, size=5)

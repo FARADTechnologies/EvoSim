@@ -3,7 +3,7 @@
   "resolution": 1000,
   "sizeMeters": 5000.0,
   "metresPerUnit": 0.25,
-  "format": "uint16 little-endian, north row first; distance to the nearest drinkable water in metres = value * metresPerUnit",
+  "format": "uint16 little-endian, north row first; walking distance to the nearest drinkable water in metres = value * metresPerUnit",
   "waterHectares": 29.33,
-  "meanDistanceMeters": 348.5
+  "meanDistanceMeters": 531.5
 }

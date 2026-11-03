@@ -14,7 +14,7 @@ Everything in this repository that was not made for EvoSim is listed here with i
 | Asset | Author | Source | Licence | Used for | Changes made |
 | --- | --- | --- | --- | --- | --- |
 | Kloofendal 48d Partly Cloudy (Pure Sky), 4K HDR | Greg Zaal (original), Jarod Guest (sky edits) | [Poly Haven](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | Sky, ambient light and reflections | Imported as a cylindrical cubemap, BC6H |
-| Withered Grass (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/withered_grass) | CC0 | Terrain layer: dry meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.62, 0.72, 0.62] |
+| Withered Grass (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/withered_grass) | CC0 | Terrain layer: dry meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.46, 0.6, 0.46] |
 | Grass Ground (2K) | Charlotte Baglioni (All) | [Poly Haven](https://polyhaven.com/a/grass_ground) | CC0 | Terrain layer: green meadow | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.78, 0.94, 1.0] |
 | Forest Leaves 04 (2K) | Rob Tuytel (All) | [Poly Haven](https://polyhaven.com/a/forest_leaves_04) | CC0 | Terrain layer: forest floor | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.45, 0.47, 0.38] |
 | Rock Face 03 (2K) | Dario Barresi (Photography), Rico Cilliers (Processing) | [Poly Haven](https://polyhaven.com/a/rock_face_03) | CC0 | Terrain layer: rock | Packed into a Unity mask map (AO, height, smoothness); albedo tinted [0.85, 0.85, 0.85] |
