@@ -39,9 +39,12 @@ namespace EvoSim.Core.Brains
                 float dist = d.Length();
                 if (world.Profile(a.Species[j]).Diet == Diet.Carnivore)
                 {
-                    if (dist < flight)
+                    // A hunting wolf is run from at full flight distance; prey lets a resting or
+                    // feeding one come much closer, or a pack at a kill would cut it off from water.
+                    float range = flight * ThreatRange(a.Intent[j].Activity);
+                    if (dist < range)
                     {
-                        needs.Fear = Math.Max(needs.Fear, 1f - dist / flight);
+                        needs.Fear = Math.Max(needs.Fear, 1f - dist / range);
                         away -= d / Math.Max(dist * dist, 1f);
                     }
                     if (dist < nearestD)
@@ -72,7 +75,7 @@ namespace EvoSim.Core.Brains
                 intent.Goal = Vector2.Zero;
                 // Run away from the predators, and towards the herd: there is safety in numbers.
                 var herdDir = herdCount > 0 ? Normalized(herd / herdCount - pos) * 0.3f : Vector2.Zero;
-                intent.Direction = Normalized(Normalized(away) + herdDir);
+                intent.Direction = Normalized(Normalized(away) + herdDir + AwayFromEdge(world, pos));
                 intent.Pace = 2f;
                 return;
             }
@@ -102,6 +105,17 @@ namespace EvoSim.Core.Brains
                 }
             }
             Graze(world, i, herdCount > 0 ? herd / herdCount : pos, ref intent);
+        }
+
+        /// <summary>Share of its flight distance at which a grazer reacts to a predator doing this.</summary>
+        static float ThreatRange(Activity predatorActivity)
+        {
+            switch (predatorActivity)
+            {
+                case Activity.Hunt: return 1f;
+                case Activity.Walk: return 0.6f;  // roaming, may be looking for prey
+                default: return 0.3f;             // resting, feeding, drinking
+            }
         }
 
         void Graze(World world, int i, Vector2 herdCentre, ref Intent intent)

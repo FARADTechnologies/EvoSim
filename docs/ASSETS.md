@@ -7,6 +7,7 @@ Everything in this repository that was not made for EvoSim is listed here with i
 | Dataset | Provider | Licence | Used for |
 | --- | --- | --- | --- |
 | 3DEP 1 m DEM, `WY_YellowstoneNP_2020_D20` (tiles x55–56, y497–498) | U.S. Geological Survey | Public domain | Terrain heightmap and slope of the study area |
+| National Hydrography Dataset, high resolution (flowlines, areas, waterbodies) | U.S. Geological Survey | Public domain | Water mask, channel depth, walking distance to water |
 | NAIP 0.6 m imagery, July 2022 (scenes 4411015 nw/ne, 4411007 sw/se, 4411014 ne, 4411006 se), via Microsoft Planetary Computer | USDA Farm Service Agency | Public domain | Ground-cover classes, terrain splat maps, tree positions and the forage map |
 
 ## Models, textures and skies

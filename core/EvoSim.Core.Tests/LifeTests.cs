@@ -62,15 +62,51 @@ public class LifeTests
     }
 
     [Fact]
-    public void ElkFleesAWolfInsideItsFlightDistance()
+    public void ElkFleesAHuntingWolfInsideItsFlightDistance()
     {
         var w = NewWorld();
         AddAdult(w, Species.Elk, Sex.Female, new Vector2(1000, 1000));
         int wolf = AddAdult(w, Species.Wolf, Sex.Male, new Vector2(1100, 1000));
-        w.Animals.EnergyJoules[wolf] = w.Animals.EnergyCapacity[wolf];  // not hungry, so it stays put
+        w.Animals.EnergyJoules[wolf] = w.Animals.EnergyCapacity[wolf] * 0.1f;  // hungry: hunting
         Run(w, 3f);
         Assert.Equal(Activity.Flee, w.Animals.Intent[0].Activity);
         Assert.True(w.Animals.Position[0].X < 1000f, "elk should run away from the wolf to the east");
+    }
+
+    [Fact]
+    public void ElkPassesARestingWolfThatItWouldFleeIfHunted()
+    {
+        var w = NewWorld();
+        AddAdult(w, Species.Elk, Sex.Female, new Vector2(1000, 1000));
+        int wolf = AddAdult(w, Species.Wolf, Sex.Male, new Vector2(1100, 1000));
+        w.Animals.EnergyJoules[wolf] = w.Animals.EnergyCapacity[wolf];
+        w.Animals.Fatigue[wolf] = 1f;  // resting, 100 m away: outside the 45 m it allows a resting wolf
+        Run(w, 3f);
+        Assert.Equal(Activity.Rest, w.Animals.Intent[1].Activity);
+        Assert.NotEqual(Activity.Flee, w.Animals.Intent[0].Activity);
+    }
+
+    [Fact]
+    public void DesperateThirstOutweighsFear()
+    {
+        var w = NewWorld(WaterField.Lake(Size, new Vector2(1000, 1500), 60f));
+        int elk = AddAdult(w, Species.Elk, Sex.Female, new Vector2(1000, 1000));
+        int wolf = AddAdult(w, Species.Wolf, Sex.Male, new Vector2(1000, 1100));
+        w.Animals.EnergyJoules[wolf] = w.Animals.EnergyCapacity[wolf] * 0.1f;  // hungry: hunting
+        w.Animals.WaterLitres[elk] = w.Animals.WaterCapacity[elk] * 0.02f;
+        Run(w, 1.5f);
+        Assert.Equal(Activity.Drink, w.Animals.Intent[0].Activity);
+    }
+
+    [Fact]
+    public void FleeingElkTurnsBackAtTheMapEdge()
+    {
+        var w = NewWorld();
+        AddAdult(w, Species.Elk, Sex.Female, new Vector2(60, 1000));
+        int wolf = AddAdult(w, Species.Wolf, Sex.Male, new Vector2(140, 1000));
+        w.Animals.EnergyJoules[wolf] = w.Animals.EnergyCapacity[wolf] * 0.1f;
+        Run(w, 4f);
+        Assert.True(w.Animals.Position[0].X > 3f, $"elk pinned on the edge at x={w.Animals.Position[0].X}");
     }
 
     [Fact]
@@ -160,6 +196,34 @@ public class LifeTests
         Assert.True(w.IsAdult(0));
         // At this speedup growth is limited by what the calf can eat in two days, not by age.
         Assert.True(w.Animals.MassKg[0] > 3f * p.BirthMassKg, $"only {w.Animals.MassKg[0]} kg");
+    }
+
+    [Fact]
+    public void NursingPassesEnergyFromMotherToYoung()
+    {
+        var w = NewWorld(forage: ForageField.Uniform(Size, 0f));
+        var p = SpeciesProfile.Wolf;
+        int mum = AddAdult(w, Species.Wolf, Sex.Female, new Vector2(1000, 1000));
+        float mumBefore = w.Animals.EnergyJoules[mum];
+        int pup = w.AddAnimal(Species.Wolf, Sex.Male, new Vector2(1001, 1000), Genome.Mean, p.BirthMassKg,
+            Bioenergetics.ReserveCapacityJoules(p.BirthMassKg, p.FatFraction) * 0.1f, 0f, new Pcg32(5));
+        w.Animals.MotherId[pup] = w.Animals.Id[mum];
+        float pupBefore = w.Animals.EnergyJoules[pup];
+        Run(w, 600f);
+        Assert.True(w.Animals.EnergyJoules[1] > pupBefore, "the pup should have gained energy");
+        Assert.True(w.Animals.EnergyJoules[0] < mumBefore, "the mother should have paid for it");
+    }
+
+    [Fact]
+    public void OrphanedPupGetsNoMilk()
+    {
+        var w = NewWorld(forage: ForageField.Uniform(Size, 0f));
+        var p = SpeciesProfile.Wolf;
+        int pup = w.AddAnimal(Species.Wolf, Sex.Male, new Vector2(1001, 1000), Genome.Mean, p.BirthMassKg,
+            Bioenergetics.ReserveCapacityJoules(p.BirthMassKg, p.FatFraction) * 0.5f, 0f, new Pcg32(5));
+        float before = w.Animals.EnergyJoules[pup];
+        Run(w, 60f);
+        Assert.True(w.Animals.EnergyJoules[0] < before);
     }
 
     [Fact]

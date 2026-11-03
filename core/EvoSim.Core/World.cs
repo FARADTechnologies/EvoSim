@@ -36,6 +36,9 @@ namespace EvoSim.Core
         public long Kills;
         public long Conceptions;
 
+        /// <summary>Called just before an animal is marked dead, with its index and the cause.</summary>
+        public event Action<int, DeathCause> AnimalDying;
+
         Pcg32 _rng;
         readonly IBrain[] _brains = { new GrazerBrain(), new PredatorBrain() };
         readonly SpeciesProfile[] _profiles = { SpeciesProfile.Elk, SpeciesProfile.Wolf };
@@ -90,6 +93,7 @@ namespace EvoSim.Core
         {
             var a = Animals;
             if (!a.IsAlive(i)) return;
+            AnimalDying?.Invoke(i, cause);
             a.Kill(i, cause);
             Deaths[(int)a.Species[i], (int)cause]++;
             if (Profile(a.Species[i]).Diet == Diet.Grazer)

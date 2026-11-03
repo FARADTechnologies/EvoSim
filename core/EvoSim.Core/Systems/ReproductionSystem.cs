@@ -17,7 +17,8 @@ namespace EvoSim.Core.Systems
     /// crossover of both parents' genes with mutation. The mother pays for her young: their
     /// starting reserves in full, and the tissue of their bodies at 1/LifeHistorySpeedup of
     /// its real cost (see <see cref="SimConfig.LifeHistorySpeedup"/>). Young animals grow
-    /// towards their adult mass, paying for each kilogram of tissue the same way.
+    /// towards their adult mass, paying for each kilogram of tissue the same way. Until
+    /// weaned they nurse: a mother close by passes on energy and water from her own reserves.
     /// </summary>
     public sealed class ReproductionSystem : ISimSystem
     {
@@ -26,6 +27,16 @@ namespace EvoSim.Core.Systems
         public const float MaleRecoveryDays = 2f;
         /// <summary>Share of its reserve capacity a newborn starts with, for an average-fertility mother.</summary>
         public const float NewbornReserve = 0.6f;
+        /// <summary>Share of the time to maturity during which the young depend on their mother.</summary>
+        public const float WeaningShare = 0.5f;
+        /// <summary>How close the young must be to nurse.</summary>
+        public const float NursingMeters = 30f;
+        /// <summary>Reserve level the mother tops her young up to, and the level below which she stops giving.</summary>
+        public const float NursedLevel = 0.7f, MotherFloor = 0.3f;
+        /// <summary>Share of what the mother gives that reaches the young as stored energy.</summary>
+        public const float NursingEfficiency = 0.75f;
+        /// <summary>Hours a mother needs to fill an empty young to that level.</summary>
+        public const float NursingHours = 2f;
 
         readonly List<int> _nearby = new List<int>();
 
@@ -40,6 +51,7 @@ namespace EvoSim.Core.Systems
                 if (!a.IsAlive(i)) continue;
                 if (a.BreedCooldown[i] > 0f) a.BreedCooldown[i] = Math.Max(0f, a.BreedCooldown[i] - lifeDt);
                 Grow(world, i, speedup);
+                Nurse(world, i, dt);
 
                 if (a.IsPregnant(i))
                 {
@@ -113,6 +125,41 @@ namespace EvoSim.Core.Systems
                 a.Generation[c] = generation;
                 a.Heading[c] = heading;
                 world.Births[(int)a.Species[c]]++;
+            }
+        }
+
+        /// <summary>
+        /// A dependent young animal near its living mother draws energy and water from her.
+        /// The transfer is real: she loses more than the young gains, so a big litter is a
+        /// real cost, and she stops giving when she falls low herself.
+        /// </summary>
+        static void Nurse(World world, int i, float dt)
+        {
+            var a = world.Animals;
+            if (a.MotherId[i] == 0) return;
+            var p = world.Profile(a.Species[i]);
+            if (a.AgeSeconds[i] >= WeaningShare * p.MaturityYears * AgingSystem.SecondsPerYear) return;
+            int m = a.IndexOf(a.MotherId[i]);
+            if (m < 0 || !a.IsAlive(m)) return;
+            if (Vector2.DistanceSquared(a.Position[i], a.Position[m]) > NursingMeters * NursingMeters) return;
+
+            float perSecond = 1f / (NursingHours * 3600f);
+            float energyWanted = NursedLevel * a.EnergyCapacity[i] - a.EnergyJoules[i];
+            float energySpare = a.EnergyJoules[m] - MotherFloor * a.EnergyCapacity[m];
+            if (energyWanted > 0f && energySpare > 0f)
+            {
+                float gained = Math.Min(energyWanted, a.EnergyCapacity[i] * perSecond * dt);
+                float given = Math.Min(gained / NursingEfficiency, energySpare);
+                a.EnergyJoules[m] -= given;
+                a.EnergyJoules[i] += given * NursingEfficiency;
+            }
+            float waterWanted = NursedLevel * a.WaterCapacity[i] - a.WaterLitres[i];
+            float waterSpare = a.WaterLitres[m] - MotherFloor * a.WaterCapacity[m];
+            if (waterWanted > 0f && waterSpare > 0f)
+            {
+                float taken = Math.Min(Math.Min(waterWanted, a.WaterCapacity[i] * perSecond * dt), waterSpare);
+                a.WaterLitres[m] -= taken;
+                a.WaterLitres[i] += taken;
             }
         }
 

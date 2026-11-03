@@ -28,6 +28,10 @@ namespace EvoSim.Core.Brains
         protected const float Hysteresis = 1.2f;
         /// <summary>Distance at which water, a carcass or a mate counts as reached.</summary>
         protected const float ReachMeters = 3f;
+        /// <summary>Thirst above which water outweighs fear.</summary>
+        protected const float DesperateThirst = 0.85f;
+        /// <summary>Distance from the map edge at which a fleeing animal starts turning back inwards.</summary>
+        protected const float EdgeMargin = 150f;
 
         protected readonly List<int> Nearby = new List<int>();
 
@@ -60,7 +64,7 @@ namespace EvoSim.Core.Brains
             else if (intent.Activity == Activity.Flee && intent.TargetId != 0)
             {
                 int t = a.IndexOf(intent.TargetId);
-                if (t >= 0 && a.IsAlive(t)) intent.Direction = Normalized(pos - a.Position[t]);
+                if (t >= 0 && a.IsAlive(t)) intent.Direction = Normalized(Normalized(pos - a.Position[t]) + AwayFromEdge(world, pos));
             }
             else if (intent.Activity == Activity.Drink && intent.Pace > 0f)
             {
@@ -117,6 +121,8 @@ namespace EvoSim.Core.Brains
         protected static float DrinkScore(World world, int i, float thirst, in Intent intent)
         {
             float s = thirst > 0.2f ? 2.2f * thirst * thirst : 0f;
+            // Near dying of thirst an animal goes to water whatever is watching it.
+            if (thirst > DesperateThirst) s += 1.5f * (thirst - DesperateThirst) / (1f - DesperateThirst);
             if (intent.Activity == Activity.Drink)
             {
                 s *= Hysteresis;
@@ -170,6 +176,18 @@ namespace EvoSim.Core.Brains
             intent.Direction = Normalized(a.Position[m] - a.Position[i]);
             intent.Pace = d > 60f ? 1.8f : 1.1f;
             return true;
+        }
+
+        /// <summary>
+        /// A push back into the map, growing towards the edge. The study area has no outside,
+        /// so without it fleeing animals run into the border and are caught there.
+        /// </summary>
+        protected static Vector2 AwayFromEdge(World world, Vector2 pos)
+        {
+            float size = world.Terrain.SizeMeters;
+            float Push(float near, float far) =>
+                near < EdgeMargin ? 1f - near / EdgeMargin : far < EdgeMargin ? -(1f - far / EdgeMargin) : 0f;
+            return new Vector2(Push(pos.X, size - pos.X), Push(pos.Y, size - pos.Y)) * 1.5f;
         }
 
         /// <summary>Turn away from slopes the species cannot climb and from the map edge.</summary>

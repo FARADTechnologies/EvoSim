@@ -101,6 +101,14 @@ Unity's coverage mode turns out to scale the instance count with the square of t
 
 The meadow ground textures were also moved towards the imagery's hue (they were more orange than Lamar's grassland), and the ground layers' smoothness is scaled to a quarter, since the valley floor, seen at a grazing angle, reflected the bright sky and looked like pale sand.
 
+## Water
+
+![Water mask: drinkable water in blue, intermittent creeks pale](img/lamar-water.png)
+
+`tools/water/build_water.py` takes the USGS National Hydrography Dataset flowlines, river areas and waterbodies for the study area and builds a 1 m water mask, 29 ha in all: perennial streams at their wetted width (Lamar River 18 m, Soda Butte Creek 10 m, small creeks 2.5 m), open ponds, and NAIP water pixels within 40 m of a mapped feature, since the braided Lamar has moved since its lines were drawn. Intermittent creeks and swamp/marsh polygons are left out as dry or wet meadow by summer.
+
+From the mask it writes a channel depth that `tools/terrain/build_terrain.py` carves into the lidar surface (up to 1 m in the Lamar, 0.3 m in creeks), a water surface mesh for water at least 6 m wide, and for the simulation a 5 m map of walking distance to the nearest water. That map is a shortest-path search that leaves out slopes above 38 degrees and charges for climbing, so following it downhill leads along a real route. `unity command evosim_build_water --folder Assets/EvoSim/Terrain/LamarValley` rebuilds the terrain and places the water.
+
 ## Forage
 
 ![Forage capacity, pale (little) to dark green (most)](img/lamar-forage.png)

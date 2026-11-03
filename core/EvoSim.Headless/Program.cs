@@ -29,6 +29,9 @@ var config = new SimConfig
     InitialElk = int.Parse(options.GetValueOrDefault("elk", "60"), CultureInfo.InvariantCulture),
     InitialWolves = int.Parse(options.GetValueOrDefault("wolves", "6"), CultureInfo.InvariantCulture),
 };
+// A longer tick runs long experiments faster; 0.2 s still resolves a chase to under 3 m.
+if (options.TryGetValue("tick", out var tick))
+    config.TickSeconds = float.Parse(tick, CultureInfo.InvariantCulture);
 if (options.TryGetValue("speedup", out var speedup))
     config.LifeHistorySpeedup = float.Parse(speedup, CultureInfo.InvariantCulture);
 
@@ -36,6 +39,16 @@ bool hasTerrain = options.TryGetValue("terrain", out var dir);
 var terrain = hasTerrain ? LoadTerrain(dir) : HeightField.Flat(5000f, 2000f);
 var world = new World(config, terrain, hasTerrain ? LoadForage(dir) : null, hasTerrain ? LoadWater(dir) : null);
 world.Populate();
+if (options.ContainsKey("trace-deaths"))
+{
+    world.AnimalDying += (i, cause) =>
+    {
+        var a = world.Animals;
+        var pos = a.Position[i];
+        Console.WriteLine($"DEATH t={world.TimeSeconds / 86400:0.000}d {a.Species[i]} #{a.Id[i]} {cause} at ({pos.X:0},{pos.Y:0}) waterDist={world.Water.DistanceAt(pos):0.0} slope={world.Terrain.SlopeDegrees(pos):0} " +
+                          $"activity={a.Intent[i].Activity} pace={a.Intent[i].Pace:0.00} speed={a.Velocity[i].Length():0.00} energy={a.EnergyJoules[i] / Math.Max(a.EnergyCapacity[i], 1f):0.00} water={a.WaterLitres[i] / Math.Max(a.WaterCapacity[i], 0.01f):0.00} fatigue={a.Fatigue[i]:0.00} mass={a.MassKg[i]:0} ageY={a.AgeSeconds[i] / 31557600f:0.0}");
+    };
+}
 
 long ticks = (long)Math.Round(hours * 3600 / config.TickSeconds);
 long reportEvery = Math.Max(1, (long)Math.Round(reportMinutes * 60 / config.TickSeconds));
