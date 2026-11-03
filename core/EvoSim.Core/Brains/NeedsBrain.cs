@@ -32,6 +32,8 @@ namespace EvoSim.Core.Brains
         protected const float DesperateThirst = 0.85f;
         /// <summary>Distance from the map edge at which a fleeing animal starts turning back inwards.</summary>
         protected const float EdgeMargin = 150f;
+        const int RouteDirections = 16;
+        const float RouteStepMeters = 8f;
 
         protected readonly List<int> Nearby = new List<int>();
 
@@ -42,7 +44,8 @@ namespace EvoSim.Core.Brains
             bool decide = intent.Activity == Activity.Idle || (world.Tick + a.Id[index]) % decisionTicks == 0;
             if (decide) Decide(world, index, ref intent);
             else Steer(world, index, ref intent);
-            intent.Direction = AvoidObstacles(world, index, intent.Direction);
+            // The route to water has already been checked against the slope limit.
+            if (intent.Activity != Activity.Drink) intent.Direction = AvoidObstacles(world, index, intent.Direction);
         }
 
         protected abstract void Decide(World world, int index, ref Intent intent);
@@ -69,7 +72,6 @@ namespace EvoSim.Core.Brains
             else if (intent.Activity == Activity.Drink && intent.Pace > 0f)
             {
                 if (world.Water.CanDrink(pos, ReachMeters)) Stop(ref intent);
-                else intent.Direction = world.Water.DirectionToWater(pos);
             }
             else if (intent.Pace >= 0.5f && intent.Goal != Vector2.Zero && Vector2.Distance(pos, intent.Goal) < ReachMeters)
             {
@@ -144,8 +146,45 @@ namespace EvoSim.Core.Brains
                 intent.Pace = 0f;
                 return;
             }
-            intent.Direction = world.Water.DirectionToWater(pos);
+            intent.Direction = RouteToWater(world, i);
             intent.Pace = thirst > 0.75f ? 1.6f : 1f;
+        }
+
+        /// <summary>
+        /// The next step on the way to water: of the places a few metres away that the animal
+        /// can reach without climbing a slope too steep for it, the one with the shortest walk
+        /// left. The gradient of the distance map is no use at a cliff, where it points straight
+        /// over the edge at the much shorter walk from below, and animals stalled there.
+        /// </summary>
+        public static Vector2 RouteToWater(World world, int i)
+        {
+            var a = world.Animals;
+            var pos = a.Position[i];
+            var terrain = world.Terrain;
+            float maxRise = (float)Math.Tan(world.Profile(a.Species[i]).MaxSlopeDegrees * Math.PI / 180.0);
+            float here = terrain.HeightAt(pos);
+            float best = world.Water.DistanceAt(pos);
+            var bestDir = Vector2.Zero;
+            for (int k = 0; k < RouteDirections; k++)
+            {
+                float angle = k * 2f * (float)Math.PI / RouteDirections;
+                var dir = HeadingVector(angle);
+                var p = pos + dir * RouteStepMeters;
+                if (!terrain.Contains(p)) continue;
+                var mid = pos + dir * (RouteStepMeters * 0.5f);
+                if (Math.Abs(terrain.HeightAt(p) - here) > maxRise * RouteStepMeters) continue;
+                if (Math.Abs(terrain.HeightAt(mid) - here) > maxRise * RouteStepMeters * 0.5f) continue;
+                float d = world.Water.DistanceAt(p);
+                if (d < best)
+                {
+                    best = d;
+                    bestDir = dir;
+                }
+            }
+            // Boxed in: wander on rather than stand still until thirst kills.
+            if (bestDir == Vector2.Zero && !world.Water.CanDrink(pos, ReachMeters))
+                bestDir = HeadingVector(a.Rng[i].Range(0f, 2f * (float)Math.PI));
+            return bestDir;
         }
 
         protected static void Rest(ref Intent intent)
