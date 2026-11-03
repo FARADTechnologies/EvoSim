@@ -23,12 +23,15 @@ Changes to the rewrite are recorded here. The history of the December 2025 proto
 - Needs-based behaviour for elk and wolves: grazing with herds, drinking, resting, fleeing, hunting, feeding on carcasses.
 - Genomes with six heritable traits, mating, gestation, birth with crossover and mutation, nursing and growth; life history runs 30 times faster than behaviour.
 - Animal views, a fly-and-follow camera and an on-screen panel with time controls, populations, deaths by cause and the followed animal's needs and genes.
-- `evosim_capture` renders any viewpoint for checks and documentation; `evosim_status` reports CPU and GPU frame times.
+- Animated elk and wolf models from Sketchfab (CC BY) replace the stand-in blocks, each playing the clip that matches what the animal is doing.
+- `evosim_capture` renders any viewpoint for checks and documentation, `evosim_capture_animal` a chosen animal in play mode; `evosim_status` reports CPU and GPU frame times.
 - `tools/unity/uc.sh` wraps the Unity CLI for Git Bash.
 
 ### Changed
 - The headless runner loads the forage map next to the terrain, prints standing forage, and formats numbers the same way on every machine.
+- The camera starts by following an animal instead of 640 m above the valley. The wheel now zooms instead of changing speed, and flying speed follows the height above the ground.
 
 ### Fixed
+- Animals walked straight into cliffs on their way to water and died of thirst beside them; they now take the route they can climb, and young animals leave their mother to drink.
 - The valley turned about a third darker after entering play mode or reopening the scene, because Unity fell back to a default ambient probe; the sky's ambient light is now baked with the scene.
 - Terrain layer assets were named differently from their files, which made Unity warn on every import.

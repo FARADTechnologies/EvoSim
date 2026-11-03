@@ -419,7 +419,6 @@ MonoBehaviour:
   speed: 60
   lookSensitivity: 0.12
   followDistance: 16
-  followHeight: 6
 --- !u!1 &397637609
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,15 +672,11 @@ MonoBehaviour:
   host: {fileID: 260432737}
   terrain: {fileID: 397637611}
   elk:
-    male: {fileID: 8469638688638856576, guid: 2504936b5c488b04297bef4afbd0bae1, type: 3}
-    female: {fileID: 5044848857680278774, guid: e3cae0aa580068c4cb6e0b82869ea90a, type: 3}
-    referenceMassKg: 250
-    prefabScale: 1
+    male: {fileID: 1293070172366171840, guid: c4e1cd225daf2ee43bd5aa40edf2b2c1, type: 3}
+    female: {fileID: 4742158782940749564, guid: c78bedefe4cf79c4eb48022d5ea387ee, type: 3}
   wolf:
-    male: {fileID: 1466194526912762957, guid: 98480c548e0810c40a7864b4eaa1a136, type: 3}
-    female: {fileID: 7603155457304520936, guid: 372741175df234f43a31c045133f69ec, type: 3}
-    referenceMassKg: 47
-    prefabScale: 1
+    male: {fileID: 7615362390610439956, guid: 53249da54030ce7458fe08105ca1859d, type: 3}
+    female: {fileID: 4391928280488087439, guid: ab3e00a8771f14c408d789227a5ac501, type: 3}
 --- !u!4 &444543158
 Transform:
   m_ObjectHideFlags: 0

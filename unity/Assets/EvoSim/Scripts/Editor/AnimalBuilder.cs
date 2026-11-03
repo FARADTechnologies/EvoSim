@@ -6,14 +6,15 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 namespace EvoSim.Unity.Editor
 {
     /// <summary>
-    /// Puts the animals into the scene: builds a prefab with an Animator for each model in
-    /// Art/Animals/animals.json (written by tools/animals/prepare_animals.py), or plain
-    /// stand-in shapes for any species without a model, and adds the views, the camera
+    /// Puts the animals into the scene: builds URP materials and a prefab with an Animator for
+    /// each model in Art/Animals/animals.json (written by tools/animals/prepare_animals.py), or
+    /// a plain stand-in shape for a species without a model, and adds the views, the camera
     /// controller and the on-screen panel.
     /// </summary>
     public static class AnimalBuilder
@@ -23,15 +24,26 @@ namespace EvoSim.Unity.Editor
         const string UiFolder = "Assets/EvoSim/UI";
 
         [Serializable]
+        class MaterialInfo
+        {
+            public string name;
+            public string folder;
+            public string textures;
+            public bool cutout;
+            public float[] baseColor;
+        }
+
+        [Serializable]
         class ModelInfo
         {
+            public string name;
             public string species;   // "Elk" or "Wolf"
             public string sex;       // "Male" or "Female"
             public string file;      // FBX path under Art/Animals
-            public float referenceMassKg;
             public float scale;
             public float walkClipSpeed;
             public float runClipSpeed;
+            public MaterialInfo[] materials;
         }
 
         [Serializable]
@@ -52,26 +64,21 @@ namespace EvoSim.Unity.Editor
             Ensure(PrefabFolder);
             var models = LoadModels();
 
-            AnimalViews.SpeciesPrefabs Prefabs(string species, float refMass, Color colour, Vector3 size)
+            AnimalViews.SpeciesPrefabs Prefabs(string species, Color colour, Vector3 size)
             {
-                var result = new AnimalViews.SpeciesPrefabs { referenceMassKg = refMass, prefabScale = 1f };
+                var result = new AnimalViews.SpeciesPrefabs();
                 foreach (var sex in new[] { "Male", "Female" })
                 {
                     var info = models.FirstOrDefault(m => m.species == species && m.sex == sex);
                     var prefab = info != null ? FromModel(info) : StandIn($"{species}_{sex}_StandIn", colour, size);
                     if (sex == "Male") result.male = prefab;
                     else result.female = prefab;
-                    if (info != null)
-                    {
-                        result.referenceMassKg = info.referenceMassKg;
-                        result.prefabScale = info.scale;
-                    }
                 }
                 return result;
             }
 
-            var elk = Prefabs("Elk", 250f, new Color(0.45f, 0.3f, 0.18f), new Vector3(0.55f, 1.45f, 2f));
-            var wolf = Prefabs("Wolf", 47f, new Color(0.4f, 0.4f, 0.42f), new Vector3(0.3f, 0.75f, 1.2f));
+            var elk = Prefabs("Elk", new Color(0.45f, 0.3f, 0.18f), new Vector3(0.55f, 1.45f, 2f));
+            var wolf = Prefabs("Wolf", new Color(0.4f, 0.4f, 0.42f), new Vector3(0.3f, 0.75f, 1.2f));
 
             var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
             var terrain = UnityEngine.Object.FindFirstObjectByType<Terrain>();
@@ -115,36 +122,44 @@ namespace EvoSim.Unity.Editor
         }
 
         /// <summary>
-        /// Imports an FBX as a generic rig and makes a prefab with an Animator whose states
-        /// are named after the model's clips (Idle, Walk, Run, Graze...).
+        /// Imports an FBX as a generic rig, names its clips after the Animator states, and makes
+        /// a prefab: a root holding the AnimalAnimator, which the views move and scale by body
+        /// mass, and the model under it at the size set when it was prepared.
         /// </summary>
         static GameObject FromModel(ModelInfo info)
         {
             string fbx = $"{ArtFolder}/{info.file}";
+            var materials = info.materials.ToDictionary(m => m.name, CreateMaterial);
+
             var importer = (ModelImporter)AssetImporter.GetAtPath(fbx);
             if (importer == null) throw new FileNotFoundException("Model not imported yet", fbx);
             importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;  // clips and bone optimisation need it
             importer.optimizeGameObjects = true;
             importer.importCameras = false;
             importer.importLights = false;
+            importer.importNormals = ModelImporterNormals.Import;
+            importer.importTangents = ModelImporterTangents.CalculateMikk;
             importer.isReadable = false;
             importer.meshCompression = ModelImporterMeshCompression.Medium;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
-            importer.materialLocation = ModelImporterMaterialLocation.External;
+            foreach (var pair in materials)
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), pair.Value);
             var clips = importer.defaultClipAnimations;
             foreach (var c in clips)
             {
-                string n = c.name;
-                c.loopTime = n != "Death" && n != "Attack";
+                c.name = c.name.Substring(c.name.LastIndexOf('|') + 1);  // Blender writes "Armature|Walk"
+                c.loopTime = true;
             }
             importer.clipAnimations = clips;
             importer.SaveAndReimport();
 
-            string name = Path.GetFileNameWithoutExtension(info.file);
-            string controllerPath = $"{PrefabFolder}/{name}.controller";
-            AssetDatabase.DeleteAsset(controllerPath);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+            string controllerPath = $"{PrefabFolder}/{info.name}.controller";
+            // Reuse the asset on a rebuild: deleting it would leave prefabs pointing at nothing.
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
             var machine = controller.layers[0].stateMachine;
+            foreach (var old in machine.states) machine.RemoveState(old.state);
             var modelClips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToArray();
             foreach (var clip in modelClips)
             {
@@ -153,26 +168,86 @@ namespace EvoSim.Unity.Editor
                 if (clip.name == AnimalAnimator.Idle) machine.defaultState = state;
             }
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            var root = new GameObject(info.name);
             try
             {
-                if (!instance.TryGetComponent(out Animator animator)) animator = instance.AddComponent<Animator>();
-                animator.runtimeAnimatorController = controller;
-                animator.applyRootMotion = false;
-                if (!instance.TryGetComponent(out AnimalAnimator clipper)) clipper = instance.AddComponent<AnimalAnimator>();
+                var clipper = root.AddComponent<AnimalAnimator>();
                 clipper.Configure(info.walkClipSpeed, info.runClipSpeed);
-                foreach (var r in instance.GetComponentsInChildren<SkinnedMeshRenderer>())
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+                model.transform.SetParent(root.transform, false);
+                model.transform.localScale *= info.scale;
+                if (!model.TryGetComponent(out Animator animator)) animator = model.AddComponent<Animator>();
+                animator.runtimeAnimatorController = controller;
+                animator.avatar = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().First();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
                     r.quality = SkinQuality.Bone2;
                     r.updateWhenOffscreen = false;
                 }
-                return PrefabUtility.SaveAsPrefabAsset(instance, $"{PrefabFolder}/{name}.prefab");
+                EditorUtility.SetDirty(controller);
+                AssetDatabase.SaveAssets();
+                return PrefabUtility.SaveAsPrefabAsset(root, $"{PrefabFolder}/{info.name}.prefab");
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(instance);
+                UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        static Material CreateMaterial(MaterialInfo info)
+        {
+            string dir = $"{ArtFolder}/{info.folder}";
+            string albedo = $"{dir}/{info.textures}_albedo.png";
+            string normal = $"{dir}/{info.textures}_normal.png";
+            string mask = $"{dir}/{info.textures}_mask.png";
+            bool hasAlbedo = File.Exists(albedo), hasNormal = File.Exists(normal), hasMask = File.Exists(mask);
+            if (hasAlbedo)
+            {
+                var i = (TextureImporter)AssetImporter.GetAtPath(albedo);
+                i.alphaIsTransparency = info.cutout;
+                i.textureCompression = TextureImporterCompression.CompressedHQ;
+                i.SaveAndReimport();
+            }
+            if (hasNormal)
+            {
+                var i = (TextureImporter)AssetImporter.GetAtPath(normal);
+                i.textureType = TextureImporterType.NormalMap;
+                i.SaveAndReimport();
+            }
+            if (hasMask)
+            {
+                var i = (TextureImporter)AssetImporter.GetAtPath(mask);
+                i.sRGBTexture = false;
+                i.SaveAndReimport();
+            }
+
+            string path = $"{dir}/{info.name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.SetTexture("_BaseMap", hasAlbedo ? AssetDatabase.LoadAssetAtPath<Texture2D>(albedo) : null);
+            mat.SetColor("_BaseColor", !hasAlbedo && info.baseColor != null && info.baseColor.Length >= 3
+                ? new Color(info.baseColor[0], info.baseColor[1], info.baseColor[2]) : Color.white);
+            mat.SetTexture("_BumpMap", hasNormal ? AssetDatabase.LoadAssetAtPath<Texture2D>(normal) : null);
+            mat.SetKeyword(new LocalKeyword(mat.shader, "_NORMALMAP"), hasNormal);
+            mat.SetTexture("_MetallicGlossMap", hasMask ? AssetDatabase.LoadAssetAtPath<Texture2D>(mask) : null);
+            mat.SetKeyword(new LocalKeyword(mat.shader, "_METALLICSPECGLOSSMAP"), hasMask);
+            mat.SetFloat("_Metallic", 0f);
+            mat.SetFloat("_Smoothness", hasMask ? 0.5f : 0.15f);  // fur and hide: dull
+            mat.SetFloat("_AlphaClip", info.cutout ? 1f : 0f);
+            mat.SetFloat("_Cutoff", 0.5f);
+            mat.SetFloat("_Cull", info.cutout ? (float)CullMode.Off : (float)CullMode.Back);
+            mat.SetKeyword(new LocalKeyword(mat.shader, "_ALPHATEST_ON"), info.cutout);
+            mat.SetOverrideTag("RenderType", info.cutout ? "TransparentCutout" : "Opaque");
+            mat.renderQueue = info.cutout ? (int)RenderQueue.AlphaTest : (int)RenderQueue.Geometry;
+            mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         /// <summary>A plain body-sized block, so behaviour can be seen before a model exists.</summary>
@@ -187,11 +262,11 @@ namespace EvoSim.Unity.Editor
             }
             mat.SetColor("_BaseColor", colour);
             mat.enableInstancing = true;
+            EditorUtility.SetDirty(mat);
 
             var root = new GameObject(name);
             try
             {
-                root.AddComponent<Animator>();
                 root.AddComponent<AnimalAnimator>();
                 var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());

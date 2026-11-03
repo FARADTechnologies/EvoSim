@@ -13,6 +13,28 @@ namespace EvoSim.Unity.Editor
     /// </summary>
     public static class CaptureTools
     {
+        [CliCommand("evosim_capture_animal", "In play mode, render the first living animal of a species from the given distance and angle. Reads its position in the same frame, so a moving animal stays in the picture.", Tags = new[] { "evosim" })]
+        static object CaptureAnimal(
+            [CliArg("species", "Elk or Wolf.", Required = true)] string species,
+            [CliArg("sex", "Male or Female.", Required = true)] string sex,
+            [CliArg("distance", "Camera distance from the animal, metres.", Required = true)] float distance,
+            [CliArg("pitch", "Degrees the camera looks down.", Required = true)] float pitch,
+            [CliArg("yaw", "Compass direction the camera looks towards, degrees.", Required = true)] float yaw,
+            [CliArg("path", "Output PNG, relative to the project folder.", Required = true)] string path)
+        {
+            var host = UnityEngine.Object.FindFirstObjectByType<SimulationHost>();
+            if (host == null || host.World == null) throw new InvalidOperationException("Enter play mode first.");
+            var a = host.World.Animals;
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (!a.IsAlive(i) || a.Species[i].ToString() != species || a.Sex[i].ToString() != sex) continue;
+                var activity = a.Intent[i].Activity.ToString();
+                var result = Capture(a.Position[i].X, a.Position[i].Y, distance, pitch, yaw, path, 45f, 1200, 700);
+                return new { animal = a.Id[i], activity, speed = a.Velocity[i].Length(), capture = result };
+            }
+            throw new InvalidOperationException($"No living {sex} {species}.");
+        }
+
         [CliCommand("evosim_capture", "Render the scene from a point orbiting a target on the terrain (x, z in metres) and save a PNG. The main camera is copied, not moved.", Tags = new[] { "evosim" })]
         static object Capture(
             [CliArg("x", "Target east coordinate, metres from the terrain's south-west corner.", Required = true)] float x,
