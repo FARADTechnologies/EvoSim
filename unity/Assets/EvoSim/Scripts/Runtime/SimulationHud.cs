@@ -71,7 +71,7 @@ namespace EvoSim.Unity
             _events = AddLine(panel);
             _forage = AddLine(panel);
             _help = AddLine(panel);
-            _help.text = "WASD move, Q/E down/up, right mouse look, wheel speed\nTab follow next animal, G next wolf, Esc free flight";
+            _help.text = "Click the view first. WASD move, Q/E down/up, right mouse look, wheel zoom, Shift faster\nTab follow next animal, G next wolf, Esc free flight";
             _help.style.fontSize = 11;
             _help.style.marginTop = 6;
             _help.style.opacity = 0.75f;
