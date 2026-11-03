@@ -58,7 +58,8 @@ public class WorldTests
     [Fact]
     public void StarvedAnimalsAreRemoved()
     {
-        var world = new World(new SimConfig { Seed = 1, InitialElk = 0, InitialWolves = 0 }, Hills());
+        // Nothing to graze, so the last joule is gone within a tick.
+        var world = new World(new SimConfig { Seed = 1, InitialElk = 0, InitialWolves = 0 }, Hills(), ForageField.Uniform(2000f, 0f));
         world.Animals.Add(Species.Elk, Sex.Female, new System.Numerics.Vector2(1000, 1000), 250f, 1f, 1e9f, 0f, new Pcg32(1));
         world.Step();
         Assert.Equal(0, world.Animals.Count);

@@ -13,6 +13,12 @@ namespace EvoSim.Core.Brains
         Hunt = 5,
         Flee = 6,
         Rest = 7,
+        /// <summary>Feeding on a carcass.</summary>
+        Eat = 8,
+        /// <summary>Seeking a mate.</summary>
+        Mate = 9,
+        /// <summary>A young animal keeping close to its mother.</summary>
+        Follow = 10,
     }
 
     /// <summary>A brain's decision for the current tick.</summary>
@@ -25,6 +31,12 @@ namespace EvoSim.Core.Brains
         public float Pace;
 
         public Activity Activity;
+
+        /// <summary>Id of the animal this intent is about (prey, predator, mate, mother), or 0.</summary>
+        public int TargetId;
+
+        /// <summary>Place the animal is heading for (better forage, water), when it has one.</summary>
+        public Vector2 Goal;
     }
 
     /// <summary>
