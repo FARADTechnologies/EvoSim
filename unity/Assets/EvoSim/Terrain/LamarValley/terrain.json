@@ -10,9 +10,10 @@
   "sizeMeters": 5000.0,
   "resolution": 2049,
   "cellMeters": 2.44140625,
-  "minHeight": 1981.937255859375,
+  "minHeight": 1981.4415283203125,
   "maxHeight": 2802.1328125,
   "heightFormat": "uint16 little-endian, row 0 = north edge, normalised between minHeight and maxHeight",
   "slopeFormat": "8-bit PNG, value / 255 * 90 = degrees",
-  "source": "USGS 3DEP 1 m DEM, WY_YellowstoneNP_2020_D20 (public domain)"
+  "source": "USGS 3DEP 1 m DEM, WY_YellowstoneNP_2020_D20 (public domain)",
+  "channelsCarved": true
 }

@@ -29,12 +29,24 @@ namespace EvoSim.Unity
         [SerializeField] TextAsset forageData;
         [SerializeField] TextAsset forageInfo;
 
+        [Tooltip("Distance-to-water map (water.bytes) and its description (water.json) from tools/water/build_water.py. Without them water is everywhere.")]
+        [SerializeField] TextAsset waterData;
+        [SerializeField] TextAsset waterInfo;
+
         [Serializable]
         class ForageInfo
         {
             public int resolution;
             public float sizeMeters;
             public float gramsPerUnit;
+        }
+
+        [Serializable]
+        class WaterInfo
+        {
+            public int resolution;
+            public float sizeMeters;
+            public float metresPerUnit;
         }
 
         double _accumulator;
@@ -51,6 +63,13 @@ namespace EvoSim.Unity
             forageInfo = info;
         }
 
+        /// <summary>Points the host at a water map; takes effect the next time the world is created.</summary>
+        public void SetWater(TextAsset data, TextAsset info)
+        {
+            waterData = data;
+            waterInfo = info;
+        }
+
         public float TimeScale
         {
             get => timeScale;
@@ -60,7 +79,7 @@ namespace EvoSim.Unity
         void Awake()
         {
             var config = new SimConfig { Seed = seed, InitialElk = initialElk, InitialWolves = initialWolves };
-            World = new World(config, terrain != null ? HeightFieldFrom(terrain) : HeightField.Flat(5000f), LoadForage());
+            World = new World(config, terrain != null ? HeightFieldFrom(terrain) : HeightField.Flat(5000f), LoadForage(), LoadWater());
             World.Populate();
         }
 
@@ -84,6 +103,13 @@ namespace EvoSim.Unity
             if (forageData == null || forageInfo == null) return null;
             var info = JsonUtility.FromJson<ForageInfo>(forageInfo.text);
             return ForageField.FromR16(forageData.bytes, info.resolution, info.sizeMeters, info.gramsPerUnit);
+        }
+
+        WaterField LoadWater()
+        {
+            if (waterData == null || waterInfo == null) return null;
+            var info = JsonUtility.FromJson<WaterInfo>(waterInfo.text);
+            return WaterField.FromR16(waterData.bytes, info.resolution, info.sizeMeters, info.metresPerUnit);
         }
 
         /// <summary>

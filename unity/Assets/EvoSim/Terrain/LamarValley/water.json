@@ -1,0 +1,9 @@
+{
+  "source": "USGS NHD high resolution flowlines, areas and waterbodies with NAIP 2022 water pixels (tools/water/build_water.py)",
+  "resolution": 1000,
+  "sizeMeters": 5000.0,
+  "metresPerUnit": 0.25,
+  "format": "uint16 little-endian, north row first; walking distance to the nearest drinkable water in metres = value * metresPerUnit",
+  "waterHectares": 29.33,
+  "meanDistanceMeters": 531.5
+}

@@ -64,6 +64,8 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 | `evosim_build_terrain --folder …` | Terrain from `height.r16` + `terrain.json` (deferred, task `terrain`) |
 | `evosim_build_ground --folder …` | Terrain layers from `Art/Ground` and NAIP splat maps (deferred, task `ground`) |
 | `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing; bakes the sky's ambient light into the scene's lighting data (deferred, task `environment`) |
+| `evosim_build_water --folder …` | Terrain from the carved heightmap, water surface mesh and material, distance-to-water map for the `SimulationHost` (deferred, task `water`) |
+| `evosim_build_animals` | Animal prefabs (stand-ins for species without a model), views, camera controller and on-screen panel (deferred, task `animals`) |
 | `evosim_build_vegetation --folder …` | Tree materials and LOD prefabs from `Art/Vegetation`, planted from `trees.json` by the scene's `TreeField`; grass and sagebrush detail layers from `details.json`; the forage map for the `SimulationHost` (deferred, task `vegetation`) |
 | `evosim_capture --x … --z … --distance … --pitch … --yaw … --fov … --width … --height … --path …` | Render the scene from any viewpoint around a terrain point without moving the main camera |
 | `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation; the status includes CPU main/render-thread and GPU frame times |
@@ -81,7 +83,7 @@ dotnet test core/EvoSim.slnx -c Release
 dotnet run -c Release --project core/EvoSim.Headless -- --seed 42 --hours 2 --terrain unity/Assets/EvoSim/Terrain/LamarValley
 ```
 
-Build output goes to `core/artifacts/`. Keep the core within .NET Standard 2.1 and C# 9, because Unity compiles it too. Runs are deterministic within one runtime; see [architecture.md](architecture.md#simulation-core) for why Unity and .NET runs are statistically equivalent rather than bit-identical.
+`--tick 0.2` runs long experiments about four times faster, `--speedup` sets the life-history speedup, `--report` the minutes between report lines, and `--trace-deaths 1` prints every death with its place and state, which is how the behaviour bugs below the population numbers show up. Build output goes to `core/artifacts/`. Keep the core within .NET Standard 2.1 and C# 9, because Unity compiles it too. Runs are deterministic within one runtime; see [architecture.md](architecture.md#simulation-core) for why Unity and .NET runs are statistically equivalent rather than bit-identical.
 
 ## Terrain data
 

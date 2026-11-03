@@ -36,3 +36,11 @@ Only assets with a licence that allows use in this project are imported: CC0, CC
 ## D8 · Trees as GameObjects on the GPU Resident Drawer (2026-09-27)
 
 The 21,245 firs were first planted as Unity terrain tree instances, the usual route. Unity processes each terrain tree on the CPU every frame, and with LOD-grouped prefabs that cost 30-60 ms per frame on the development laptop. The same prefabs spawned as ordinary GameObjects go through URP's GPU Resident Drawer (Unity 6), which culls, selects LODs and instances on the GPU: CPU frame time fell to about 5 ms and GPU time stayed under 4 ms for the full valley view. The trees are rebuilt from `trees.json` whenever the scene loads (under a second) instead of being saved into the scene file. LOD cross-fades are dithered but not animated, because animated cross-fades take objects off the GPU Resident Drawer.
+
+## D9 · Life history runs faster than behaviour (2026-11-03)
+
+Evolution needs generations. At real rates an elk matures in two years and gestates for eight months, so even at 200 times real speed a single birth takes over a day of watching. `SimConfig.LifeHistorySpeedup` (default 30) makes ageing, maturity, gestation and breeding intervals pass 30 times faster than behaviour, while movement, feeding, drinking and metabolism keep their real rates. A calf is born about eight simulated days after conception and matures in about 24.
+
+Building tissue costs 1/30 of its real energy, so reproduction keeps roughly its real share of the budget: by our rough estimate a real cow spends about a tenth of a year's energy on a calf, and on the compressed clock that year's income is 30 times smaller. Energy passed from mother to young (starting reserves, nursing) stays at full cost, since it is real stored energy moving between animals.
+
+Rates per day of predation, grazing and forage regrowth stay realistic, so population sizes are not directly comparable with the real northern range: births per simulated day are higher than real. Setting the speedup to 1 gives fully realistic timing for runs that can afford it.

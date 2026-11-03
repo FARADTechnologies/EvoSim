@@ -33,9 +33,18 @@ flowchart LR
 
 - **Forage.** Grass and forbs live on a 10 m grid (`ForageField`) built from aerial imagery. Grazers eat from their cell in `GrazingSystem`; `ForageSystem` regrows the whole field once per simulated minute.
 
+## Life
+
+Each tick runs these systems in order: brains, movement, grazing, drinking, predation, metabolism, reproduction, ageing, carcasses, forage regrowth.
+
+- **Needs** come from real reserves: hunger from stored energy, thirst from a water reserve that drains by mass and exertion, fatigue from running and long activity, fear from the predators in sight and what they are doing.
+- **Predation.** Wolves pick the most vulnerable elk in sight. Takedown chance per second grows with the number of wolves on the same animal, their mass relative to the prey, and the prey's vulnerability. A killed elk leaves a carcass of 65 % of its mass, which wolves eat into a stomach that digests over about twelve hours; scavengers and spoilage take a third of what is left each day.
+- **Genome.** Six traits scale species values: size, speed, sense, boldness, fertility, sociability. Offspring take each gene from either parent, then mutate by a log-normal factor. Each trait has a cost, so selection has trade-offs to work on.
+- **Reproduction.** A ready female conceives with a ready male within a few metres. The mother pays for her litter and nurses it until weaning; the young follow her and grow as they can afford to. See [D9](decisions.md#d9--life-history-runs-faster-than-behaviour-2026-11-03) for the time scale.
+
 ## Brains
 
-Each animal's decisions go through `IBrain`. The first implementation scores needs (hunger, thirst, mating drive, safety), picks the most urgent one and chooses a target and a movement intent. Gene values set its parameters, so evolution tunes behaviour. Other brains can be dropped in behind the same interface: an evolved neural network, or a brain derived from the FlyWire *Drosophila* connectome.
+Each animal's decisions go through `IBrain`. `GrazerBrain` and `PredatorBrain`, both built on `NeedsBrain`, score what would meet the animal's needs once a simulated second, keep the current action unless another clearly beats it, and steer every tick in between. Gene values set their parameters, so evolution tunes behaviour. Other brains can be dropped in behind the same interface: an evolved neural network, or a brain derived from the FlyWire *Drosophila* connectome.
 
 ## Presentation
 

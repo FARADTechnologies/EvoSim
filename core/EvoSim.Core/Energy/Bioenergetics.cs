@@ -3,8 +3,8 @@ using System;
 namespace EvoSim.Core.Energy
 {
     /// <summary>
-    /// Mammalian energy budget from published allometric relationships, so costs follow
-    /// body size instead of hand-tuned constants.
+    /// Mammalian energy and water budget from published allometric relationships, so costs
+    /// follow body size instead of hand-tuned constants.
     /// </summary>
     public static class Bioenergetics
     {
@@ -16,6 +16,21 @@ namespace EvoSim.Core.Energy
         /// temperate range grasses, about 8 MJ/kg, times 0.75 for turning it into reserves.
         /// </summary>
         public const float ForageJoulesPerGram = 8000f * 0.75f;
+
+        /// <summary>
+        /// Energy stored per kilogram of meat eaten: about 7 MJ/kg for elk carcass tissue
+        /// (lean meat, fat and organs) at 85 % assimilation.
+        /// </summary>
+        public const float MeatJoulesPerKg = 7e6f * 0.85f;
+
+        /// <summary>
+        /// Energy to build a kilogram of new body tissue, its own energy content plus the cost
+        /// of synthesis (about 7 MJ/kg for mammalian growth).
+        /// </summary>
+        public const float TissueJoulesPerKg = 7e6f;
+
+        /// <summary>Share of a prey animal's mass a carcass offers as food.</summary>
+        public const float EdibleFraction = 0.65f;
 
         const float Gravity = 9.81f;
         const float MuscleEfficiency = 0.25f;
@@ -41,5 +56,11 @@ namespace EvoSim.Core.Energy
 
         /// <summary>Energy an animal can store as fat, assuming a fixed fat fraction of body mass.</summary>
         public static float ReserveCapacityJoules(float massKg, float fatFraction) => massKg * fatFraction * FatJoulesPerKg;
+
+        /// <summary>
+        /// Water lost per day at rest, litres: 0.12 × M^0.8, about 5 % of body mass a day for
+        /// an elk in summer and 2.6 L for a wolf. Exertion raises it with the metabolic rate.
+        /// </summary>
+        public static float WaterLossLitresPerDay(float massKg) => 0.12f * (float)Math.Pow(massKg, 0.8);
     }
 }

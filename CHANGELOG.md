@@ -19,6 +19,10 @@ Changes to the rewrite are recorded here. The history of the December 2025 proto
 - 21,245 conifers placed on the crowns visible in NAIP imagery, Douglas fir below 2,300 m and increasingly lodgepole pine above, using Poly Haven's CC0 fir and pine in three variants each with two mesh LODs and a billboard built in Blender; drawn through the GPU Resident Drawer.
 - Bunchgrass and sagebrush as terrain detail layers placed from the ground classes, from CC0 Poly Haven plants.
 - A forage map from NAIP vegetation index (10 m cells, about 4,300 t of grass and forbs) that elk graze and that grows back; grazing turns eaten forage into energy reserves.
+- Rivers, creeks and ponds from the USGS National Hydrography Dataset: channels carved into the terrain, a water surface in the scene, and a walking-distance map animals follow to drink.
+- Needs-based behaviour for elk and wolves: grazing with herds, drinking, resting, fleeing, hunting, feeding on carcasses.
+- Genomes with six heritable traits, mating, gestation, birth with crossover and mutation, nursing and growth; life history runs 30 times faster than behaviour.
+- Animal views, a fly-and-follow camera and an on-screen panel with time controls, populations, deaths by cause and the followed animal's needs and genes.
 - `evosim_capture` renders any viewpoint for checks and documentation; `evosim_status` reports CPU and GPU frame times.
 - `tools/unity/uc.sh` wraps the Unity CLI for Git Bash.
 

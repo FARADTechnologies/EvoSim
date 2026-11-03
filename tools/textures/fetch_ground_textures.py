@@ -31,7 +31,7 @@ HEADERS = {"User-Agent": "EvoSim/0.1 (github.com/FARADTechnologies/EvoSim)"}
 # pale sand under the valley's sun and haze; the pine-needle litter reads orange from a
 # distance without darkening.
 LAYERS = [
-    ("dry meadow", "withered_grass", 4.0, [0.62, 0.72, 0.62]),
+    ("dry meadow", "withered_grass", 4.0, [0.46, 0.60, 0.46]),
     ("green meadow", "grass_ground", 4.0, [0.78, 0.94, 1.0]),
     ("forest floor", "forest_leaves_04", 3.0, [0.45, 0.47, 0.38]),
     ("rock", "rock_face_03", 8.0, [0.85, 0.85, 0.85]),

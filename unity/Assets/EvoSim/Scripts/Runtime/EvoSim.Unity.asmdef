@@ -3,7 +3,8 @@
     "rootNamespace": "EvoSim.Unity",
     "references": [
         "EvoSim.Core",
-        "Unity.Pipeline.Attributes"
+        "Unity.Pipeline.Attributes",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
