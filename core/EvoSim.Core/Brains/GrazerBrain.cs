@@ -79,12 +79,12 @@ namespace EvoSim.Core.Brains
                 intent.Pace = 2f;
                 return;
             }
-            if (FollowMother(world, i, ref intent)) return;
             if (drink >= Math.Max(rest, Math.Max(mate, graze)))
             {
                 GoDrink(world, i, needs.Thirst, ref intent);
                 return;
             }
+            if (FollowMother(world, i, ref intent)) return;
             if (rest >= Math.Max(mate, graze))
             {
                 Rest(ref intent);

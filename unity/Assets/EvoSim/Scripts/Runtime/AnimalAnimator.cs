@@ -9,7 +9,6 @@ namespace EvoSim.Unity
     /// Animator with one state per clip and a short cross-fade. Clips are named when the
     /// model is prepared (tools/animals/); a missing clip falls back to the idle clip.
     /// </summary>
-    [RequireComponent(typeof(Animator))]
     public sealed class AnimalAnimator : MonoBehaviour
     {
         /// <summary>Animator state names shared by every animal.</summary>
@@ -32,8 +31,7 @@ namespace EvoSim.Unity
 
         void Awake()
         {
-            _animator = GetComponent<Animator>();
-            _animator.cullingMode = AnimatorCullingMode.CullCompletely;
+            _animator = GetComponentInChildren<Animator>();
             // Start each animal somewhere else in its cycle so a herd does not move in step.
             _offsetTimer = UnityEngine.Random.value;
         }
@@ -44,6 +42,7 @@ namespace EvoSim.Unity
         /// <param name="timeScale">Simulated seconds per real second.</param>
         public void Show(Activity activity, float speed, float walkSpeed, float timeScale)
         {
+            if (_animator == null) return;  // a stand-in shape has nothing to animate
             string state;
             float clipRate = 1f;
             if (speed > walkSpeed * 1.6f)

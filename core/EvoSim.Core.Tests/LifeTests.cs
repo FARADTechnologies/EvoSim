@@ -50,6 +50,59 @@ public class LifeTests
     }
 
     [Fact]
+    public void ThirstyWolfWalksAroundACliffToWater()
+    {
+        // A rock wall along x = 1000-1040, open south of y = 300; the lake lies east of it.
+        const int n = 201;
+        const float size = 2000f, cell = size / (n - 1);
+        var heights = new float[n * n];
+        for (int row = 0; row < n; row++)
+        for (int col = 0; col < n; col++)
+        {
+            float x = col * cell, y = size - row * cell;
+            heights[row * n + col] = 2000f + (x > 1000f && x < 1040f && y > 300f ? 60f : 0f);
+        }
+        var lake = new Vector2(1500, 1000);
+        var corner = new Vector2(1060, 280);
+        var distance = new float[200 * 200];
+        for (int row = 0; row < 200; row++)
+        for (int col = 0; col < 200; col++)
+        {
+            var p = new Vector2((col + 0.5f) * 10f, size - (row + 0.5f) * 10f);
+            float d = p.X > 1040f
+                ? Vector2.Distance(p, lake)
+                : Vector2.Distance(p, corner) + Vector2.Distance(corner, lake);
+            distance[row * 200 + col] = Math.Max(d - 60f, 0f);
+        }
+        var w = new World(new SimConfig { Seed = 7, InitialElk = 0, InitialWolves = 0 }, new HeightField(heights, n, size), null, new WaterField(distance, 200, size));
+        // Standing at the foot of the wall, where the short walk beyond it pulls straight at it.
+        int wolf = AddAdult(w, Species.Wolf, Sex.Male, new Vector2(990, 1000));
+        w.Animals.WaterLitres[wolf] = w.Animals.WaterCapacity[wolf] * 0.3f;
+        float closest = float.MaxValue;
+        for (int t = 0; t < 1500f / w.Config.TickSeconds; t++)
+        {
+            w.Step();
+            if (w.Animals.Count > 0) closest = Math.Min(closest, w.Water.DistanceAt(w.Animals.Position[0]));
+        }
+        Assert.True(closest <= 3f, $"came no closer than {closest} m to the water");
+    }
+
+    [Fact]
+    public void ThirstyYoungLeaveTheirMotherToDrink()
+    {
+        var w = NewWorld(WaterField.Lake(Size, new Vector2(1000, 1500), 60f));
+        var p = SpeciesProfile.Wolf;
+        int mum = AddAdult(w, Species.Wolf, Sex.Female, new Vector2(1000, 800));
+        w.Animals.EnergyJoules[mum] = w.Animals.EnergyCapacity[mum];
+        int pup = w.AddAnimal(Species.Wolf, Sex.Male, new Vector2(1000, 900), Genome.Mean, 20f,
+            Bioenergetics.ReserveCapacityJoules(20f, p.FatFraction) * 0.9f, p.MaturityYears * 0.8f * AgingSystem.SecondsPerYear, new Pcg32(5));
+        w.Animals.MotherId[pup] = w.Animals.Id[mum];
+        w.Animals.WaterLitres[pup] = w.Animals.WaterCapacity[pup] * 0.1f;
+        Run(w, 2f);
+        Assert.Equal(Activity.Drink, w.Animals.Intent[pup].Activity);
+    }
+
+    [Fact]
     public void WithoutWaterAnAnimalDiesOfThirst()
     {
         // The lake is far beyond the elk's reach in the time it has left.

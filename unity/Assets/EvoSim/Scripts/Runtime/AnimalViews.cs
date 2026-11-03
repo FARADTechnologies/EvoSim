@@ -21,16 +21,12 @@ namespace EvoSim.Unity
         {
             public GameObject male;
             public GameObject female;
-            [Tooltip("Mass (kg) at which the prefab is drawn at its authored size.")]
-            public float referenceMassKg = 250f;
-            [Tooltip("Size of the prefab relative to that mass, set when the model is prepared.")]
-            public float prefabScale = 1f;
         }
 
         [SerializeField] SimulationHost host;
         [SerializeField] Terrain terrain;
         [SerializeField] SpeciesPrefabs elk = new SpeciesPrefabs();
-        [SerializeField] SpeciesPrefabs wolf = new SpeciesPrefabs { referenceMassKg = 47f };
+        [SerializeField] SpeciesPrefabs wolf = new SpeciesPrefabs();
 
         sealed class View
         {
@@ -119,9 +115,9 @@ namespace EvoSim.Unity
             var tilted = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, normal, 0.7f)) * v.Rotation;
             v.Transform.rotation = Quaternion.Slerp(v.Transform.rotation, tilted, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
-            var prefabs = a.Species[i] == Species.Wolf ? wolf : elk;
-            float scale = prefabs.prefabScale * Mathf.Pow(a.MassKg[i] / Mathf.Max(prefabs.referenceMassKg, 1f), 1f / 3f);
-            v.Transform.localScale = Vector3.one * scale;
+            // Prefabs are authored at the size of an average adult of their sex.
+            float adult = world.Profile(a.Species[i]).AdultMassOf(a.Sex[i]);
+            v.Transform.localScale = Vector3.one * Mathf.Pow(a.MassKg[i] / Mathf.Max(adult, 1f), 1f / 3f);
 
             if (v.Animator != null)
                 v.Animator.Show(a.Intent[i].Activity, speed, world.Profile(a.Species[i]).WalkSpeed, host.TimeScale);

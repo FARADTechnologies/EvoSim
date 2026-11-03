@@ -1,0 +1,215 @@
+[
+  {
+    "name": "ElkBull",
+    "species": "Elk",
+    "sex": "Male",
+    "file": "ElkBull/ElkBull.fbx",
+    "referenceMassKg": 293.0,
+    "scale": 1.0563,
+    "walkClipSpeed": 1.5,
+    "runClipSpeed": 11.0,
+    "materials": [
+      {
+        "name": "ElkBull_0",
+        "folder": "ElkBull",
+        "textures": "ElkBull_0",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "ElkBull_1",
+        "folder": "ElkBull",
+        "textures": "ElkBull_1",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "ElkBull_2",
+        "folder": "ElkBull",
+        "textures": "ElkBull_2",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "ElkBull_3",
+        "folder": "ElkBull",
+        "textures": "ElkBull_3",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ElkCow",
+    "species": "Elk",
+    "sex": "Female",
+    "file": "ElkCow/ElkCow.fbx",
+    "referenceMassKg": 207.0,
+    "scale": 0.879,
+    "walkClipSpeed": 1.4,
+    "runClipSpeed": 10.0,
+    "materials": [
+      {
+        "name": "ElkCow_0",
+        "folder": "ElkCow",
+        "textures": "ElkCow_0",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "ElkCow_1",
+        "folder": "ElkCow",
+        "textures": "ElkCow_1",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "ElkCow_2",
+        "folder": "ElkCow",
+        "textures": "ElkCow_2",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Wolf",
+    "species": "Wolf",
+    "sex": "Male",
+    "file": "Wolf/Wolf.fbx",
+    "referenceMassKg": 51.0,
+    "scale": 1.626,
+    "walkClipSpeed": 2.2,
+    "runClipSpeed": 9.0,
+    "materials": [
+      {
+        "name": "Wolf_0",
+        "folder": "Wolf",
+        "textures": "Wolf_0",
+        "cutout": true,
+        "baseColor": [
+          0.837,
+          0.797,
+          0.685
+        ]
+      },
+      {
+        "name": "Wolf_1",
+        "folder": "Wolf",
+        "textures": "Wolf_1",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "Wolf_2",
+        "folder": "Wolf",
+        "textures": "Wolf_2",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "Wolf_3",
+        "folder": "Wolf",
+        "textures": "Wolf_3",
+        "cutout": true,
+        "baseColor": [
+          0.837,
+          0.797,
+          0.685
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WolfFemale",
+    "species": "Wolf",
+    "sex": "Female",
+    "file": "Wolf/Wolf.fbx",
+    "referenceMassKg": 43.0,
+    "scale": 1.5099,
+    "walkClipSpeed": 2.2,
+    "runClipSpeed": 9.0,
+    "materials": [
+      {
+        "name": "Wolf_0",
+        "folder": "Wolf",
+        "textures": "Wolf_0",
+        "cutout": true,
+        "baseColor": [
+          0.837,
+          0.797,
+          0.685
+        ]
+      },
+      {
+        "name": "Wolf_1",
+        "folder": "Wolf",
+        "textures": "Wolf_1",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "Wolf_2",
+        "folder": "Wolf",
+        "textures": "Wolf_2",
+        "cutout": true,
+        "baseColor": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      {
+        "name": "Wolf_3",
+        "folder": "Wolf",
+        "textures": "Wolf_3",
+        "cutout": true,
+        "baseColor": [
+          0.837,
+          0.797,
+          0.685
+        ]
+      }
+    ]
+  }
+]

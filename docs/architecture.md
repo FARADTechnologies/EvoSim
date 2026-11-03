@@ -50,7 +50,7 @@ Each animal's decisions go through `IBrain`. `GrazerBrain` and `PredatorBrain`, 
 
 - **Terrain** is a Unity terrain built from the 3DEP 1 m DEM, textured from aerial imagery and slope.
 - **Vegetation**: every tree stands where NAIP imagery shows a conifer crown. Trees are LOD-grouped prefabs (two mesh LODs and a crossed-quad billboard) planted as ordinary GameObjects by `TreeField` from `trees.json`, so URP's GPU Resident Drawer culls and instances them on the GPU; see [D8](decisions.md#d8--trees-as-gameobjects-on-the-gpu-resident-drawer-2026-09-27).
-- **Animals** close to the camera are skinned meshes with an Animator whose parameters come from the core (speed, state). Distant animals switch to GPU-baked vertex animation drawn with instancing.
+- **Animals** are skinned meshes with one Animator state per clip; `AnimalAnimator` picks the clip from the animal's activity and speed in the core and sets its rate so the feet match the ground. Models come from `tools/animals/`. Distant animals are to switch to GPU-baked vertex animation drawn with instancing (not built yet).
 - **UI** uses UI Toolkit for panels and XCharts for live charts.
 
 ## Performance targets

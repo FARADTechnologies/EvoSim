@@ -7,7 +7,7 @@
 | Unity | 6000.3.25f1 (Unity 6.3 LTS) | The simulator itself (`unity/`) |
 | .NET SDK | 10.0 | Core tests and the headless runner (`core/`) |
 | Python | 3.11+ with `rasterio`, `numpy`, `pillow`, `scipy`, `OpenEXR` | Rebuilding terrain, ground and vegetation data (`tools/`) |
-| Blender | 4.2+ (5.1 used) | Tree LODs and billboards (`tools/vegetation/`, run in the background) |
+| Blender | 4.2+ (5.1 used) | Tree LODs and billboards, animal models (`tools/vegetation/`, `tools/animals/`, run in the background) |
 | Git LFS | 3.x | Models, textures and rasters |
 | Unity CLI | 1.0 beta | Driving the editor from a terminal (optional) |
 
@@ -65,12 +65,15 @@ Editor work that can take longer than the pipeline server's five-second main-thr
 | `evosim_build_ground --folder …` | Terrain layers from `Art/Ground` and NAIP splat maps (deferred, task `ground`) |
 | `evosim_setup_environment --hdri … --sun_azimuth … --sun_elevation …` | Sky, sun, ambient, fog, SSAO and post-processing; bakes the sky's ambient light into the scene's lighting data (deferred, task `environment`) |
 | `evosim_build_water --folder …` | Terrain from the carved heightmap, water surface mesh and material, distance-to-water map for the `SimulationHost` (deferred, task `water`) |
-| `evosim_build_animals` | Animal prefabs (stand-ins for species without a model), views, camera controller and on-screen panel (deferred, task `animals`) |
+| `evosim_build_animals` | Animal prefabs from `Art/Animals/animals.json` (stand-ins for species without a model), views, camera controller and on-screen panel (deferred, task `animals`) |
 | `evosim_build_vegetation --folder …` | Tree materials and LOD prefabs from `Art/Vegetation`, planted from `trees.json` by the scene's `TreeField`; grass and sagebrush detail layers from `details.json`; the forage map for the `SimulationHost` (deferred, task `vegetation`) |
 | `evosim_capture --x … --z … --distance … --pitch … --yaw … --fov … --width … --height … --path …` | Render the scene from any viewpoint around a terrain point without moving the main camera |
+| `evosim_capture_animal --species … --sex … --distance … --pitch … --yaw … --path …` | In play mode, render the first living animal of a species and sex |
 | `evosim_status`, `evosim_set_timescale --scale …` | Inspect and steer the running simulation; the status includes CPU main/render-thread and GPU frame times |
 
 The project uses Direct3D 11 by default: Direct3D 12 hit an unrecoverable device error on the development laptop's RTX 3050. Launch with `--args "-force-d3d11 -automated"` if a machine still picks Direct3D 12.
+
+`tools/animals/prepare_animals.py` rebuilds the animal models. It reads each `.glb` from `data/raw/models/sketchfab`, and downloads a missing one if `SKETCHFAB_TOKEN` holds a Sketchfab API token. It then runs Blender and writes `Art/Animals`, after which `evosim_build_animals` makes the prefabs.
 
 `tools/unity/uc.sh` wraps these calls for Git Bash: `source tools/unity/uc.sh`, then `uc <command> [args]` retries while the editor is busy compiling or reloading and prints only the result, `utask <name>` waits for a deferred task, and `urefresh` imports files written outside the editor (new scripts, rebuilt rasters) and waits for the recompile.
 

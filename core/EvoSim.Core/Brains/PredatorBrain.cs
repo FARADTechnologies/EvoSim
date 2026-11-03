@@ -81,12 +81,12 @@ namespace EvoSim.Core.Brains
                 intent.Pace = d > ReachMeters * 0.6f ? (d > 200f ? 1.6f : 1f) : 0f;
                 return;
             }
-            if (FollowMother(world, i, ref intent)) return;
             if (top == drink && drink > 0f)
             {
                 GoDrink(world, i, needs.Thirst, ref intent);
                 return;
             }
+            if (FollowMother(world, i, ref intent)) return;
             if (top == rest && rest > 0f)
             {
                 Rest(ref intent);
